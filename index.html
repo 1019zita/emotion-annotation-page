@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>情绪片段标注</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#f3f4f1;
+    --surface:#ffffff;
+    --surface-2:#ecefea;
+    --ink:#182420;
+    --muted:#5d6d65;
+    --faint:#84938a;
+    --line:#d8ddd6;
+    --line-strong:#bcc6bc;
+    --accent:#0d6e5f;
+    --accent-dark:#095548;
+    --accent-soft:#e2f1ec;
+    --danger:#b3372b;
+    --danger-bg:#fbeae7;
+    --ok:#0d6e5f;
+    --ok-bg:#e2f1ec;
+    --chip-bg:#f0f2ef;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(20,35,28,.05),0 8px 24px rgba(20,35,28,.06);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#111613;
+      --surface:#1a201c;
+      --surface-2:#222a25;
+      --ink:#e8ede9;
+      --muted:#a3b2a8;
+      --faint:#7e8f84;
+      --line:#2e3831;
+      --line-strong:#3d4a40;
+      --accent:#3ec9ae;
+      --accent-dark:#3ec9ae;
+      --accent-soft:#173a32;
+      --danger:#f08a7d;
+      --danger-bg:#3a1d19;
+      --ok:#3ec9ae;
+      --ok-bg:#173a32;
+      --chip-bg:#242c27;
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:15px;line-height:1.6;
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+  .wrap{max-width:1280px;margin:0 auto;padding:8px 14px 16px}
+
+  /* ---------- 顶部 ---------- */
+  .page-head{margin:2px 0 8px}
+  .page-head h1{
+    font-family:"Noto Serif SC",serif;font-weight:900;
+    font-size:clamp(24px,4.5vw,34px);line-height:1.25;margin:0 0 6px;letter-spacing:.01em;
+  }
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+
+  /* ---------- 工具条 ---------- */
+  .toolbar{
+    display:flex;flex-wrap:wrap;gap:14px 20px;align-items:flex-end;
+    padding:9px 14px;margin-bottom:8px;
+  }
+  .toolbar .field{display:flex;flex-direction:column;gap:4px}
+  .toolbar label{font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+  #annotatorId{
+    border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);
+    padding:8px 12px;min-width:170px;min-height:40px;
+  }
+  #annotatorId:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+  .progress-box{flex:1 1 220px;min-width:200px}
+  .progress-text{font-size:13.5px;font-weight:700;margin-bottom:6px}
+  .progress-text span{color:var(--accent)}
+  .progress-track{height:9px;border-radius:99px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}
+  .progress-fill{height:100%;background:var(--accent);border-radius:99px;transition:width .35s ease;width:0%}
+  .toolbar-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{
+    border:1px solid var(--line-strong);background:var(--surface);border-radius:9px;
+    padding:8px 16px;min-height:40px;cursor:pointer;font-weight:700;font-size:14px;
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn-primary:hover{background:var(--accent-dark);color:#fff}
+  @media (prefers-color-scheme: dark){.btn-primary{color:#0b1512}}
+  .btn-ghost{font-weight:500}
+
+  /* ---------- 说明折叠区 ---------- */
+  details.guide{margin-bottom:16px;padding:0;overflow:hidden}
+  details.guide summary{
+    cursor:pointer;padding:13px 16px;font-weight:700;font-size:15px;list-style:none;
+    display:flex;align-items:center;gap:8px;min-height:44px;
+  }
+  details.guide summary::-webkit-details-marker{display:none}
+  details.guide summary .chev{margin-left:auto;color:var(--faint);transition:transform .2s}
+  details.guide[open ] summary .chev{transform:rotate(180deg)}
+  .guide-body{padding:2px 16px 16px;display:grid;grid-template-columns:1fr 1fr;gap:14px 28px}
+  @media (max-width:720px){.guide-body{grid-template-columns:1fr}}
+  .guide-body h3{font-size:14px;margin:0 0 4px}
+  .guide-body p,.guide-body li{font-size:13.5px;color:var(--muted)}
+  .guide-body p{margin:0}
+  .guide-body ul{margin:0;padding-left:1.2em}
+  .anchor-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+  .anchor-table th,.anchor-table td{border:1px solid var(--line);padding:4px 8px;text-align:left}
+  .anchor-table th{background:var(--surface-2);font-weight:700}
+
+  /* ---------- 主布局 ---------- */
+  .main-grid{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+
+  .panel{padding:12px}
+  .panel h2{font-size:16px;margin:0 0 8px;display:flex;align-items:baseline;gap:8px}
+  .panel h2 .sub{font-size:12.5px;color:var(--faint);font-weight:400}
+
+  .video-box{background:#000;border-radius:10px;overflow:hidden;line-height:0}
+  .video-box video{width:100%;height:660px;max-height:none;background:#000;object-fit:contain}
+  .clip-nav-row{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+  .clip-tab{
+    flex:1 1 0;min-width:100px;border:1px solid var(--line-strong);background:var(--surface);
+    border-radius:9px;padding:8px 10px;cursor:pointer;text-align:left;min-height:44px;
+  }
+  .clip-tab .t1{display:block;font-weight:700;font-size:13.5px;line-height:1.35}
+  .clip-tab .t2{display:block;font-size:12px;color:var(--muted);line-height:1.35}
+  .clip-tab.active{border-color:var(--accent);background:var(--accent-soft)}
+  .clip-tab .done{color:var(--accent);font-weight:700}
+
+  .info-list{margin:7px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:3px 10px;font-size:12.5px}
+  .info-list dt{color:var(--muted);font-weight:500;white-space:nowrap}
+  .info-list dd{margin:0;font-weight:500;word-break:break-all}
+  .info-list dd code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+
+  /* ---------- 表单 ---------- */
+  .form-section{border-top:1px solid var(--line);padding:14px 0 4px}
+  #annoForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;row-gap:7px;align-items:start}
+  #annoForm .form-section{padding:8px 0 2px}
+  #annoForm .form-section:first-of-type{padding-top:0}
+  #annoForm .form-error,#annoForm .form-actions{grid-column:1/-1}
+  .form-section:first-of-type{border-top:none;padding-top:2px}
+  .form-section > h3{font-size:14.5px;margin:0 0 4px;display:flex;gap:8px;align-items:baseline}
+  .form-section > h3 .no{
+    background:var(--accent);color:#fff;border-radius:6px;font-size:12px;font-weight:700;
+    padding:1px 7px;line-height:1.5;flex:none;position:relative;top:-1px;
+  }
+  @media (prefers-color-scheme: dark){.form-section > h3 .no{color:#0b1512}}
+  .form-section > h3 .req{color:var(--danger);font-size:12px;font-weight:700}
+  .hint{font-size:13px;color:var(--muted);margin:0 0 8px}
+  .disabled-zone{opacity:.42;pointer-events:none;filter:saturate(.4)}
+  .zone-note{display:none;font-size:13px;color:var(--muted);background:var(--surface-2);border-radius:8px;padding:7px 10px;margin:0 0 8px}
+  .zone-note.show{display:block}
+
+  .chip-row{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    border:1.5px solid var(--line-strong);background:var(--chip-bg);border-radius:999px;
+    padding:8px 14px;cursor:pointer;font-weight:500;font-size:14px;min-height:40px;
+    display:inline-flex;align-items:center;gap:6px;line-height:1.3;
+  }
+  .chip .en{font-size:12px;color:var(--muted)}
+  .chip:hover{border-color:var(--accent)}
+  .chip.selected{border-color:var(--accent);background:var(--accent-soft);font-weight:700}
+  .chip.selected .en{color:var(--accent)}
+  .chip:disabled{opacity:.42;cursor:not-allowed}
+  .chip.special.selected{border-color:var(--ink);background:var(--surface-2)}
+  .chip.special.selected .en{color:var(--muted)}
+
+  .seg-row{display:flex;flex-wrap:wrap;gap:6px}
+  .seg{
+    border:1.5px solid var(--line-strong);background:var(--chip-bg);border-radius:9px;
+    min-width:44px;min-height:42px;padding:6px 10px;cursor:pointer;font-weight:700;font-size:15px;
+    display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25;flex:1 1 auto;
+  }
+  .seg small{font-size:11px;font-weight:400;color:var(--muted)}
+  .seg.selected{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+  .seg.selected small{color:var(--accent)}
+  .scale-row{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 6px}
+  .scale-row b{font-size:14px}
+  .scale-row .val{font-weight:900;color:var(--accent);font-size:15px}
+  .valence-scale{display:flex;justify-content:space-between;font-size:11.5px;color:var(--faint);margin-top:3px}
+  .seg.valence{min-width:36px;min-height:40px;padding:4px 2px;font-size:14px}
+  .confidence-inline{margin-top:14px;padding-top:11px;border-top:1px dashed var(--line)}
+  .sub-question{font-size:13.5px;margin:0 0 3px}
+  .sub-question .req{color:var(--danger);font-size:12px;font-weight:700}
+
+  .text-input,.text-area,select.text-input{
+    width:100%;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);
+    padding:9px 12px;min-height:42px;
+  }
+  .text-area{resize:vertical;min-height:44px}
+  .text-input:focus,.text-area:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+  .cond{margin-top:10px;display:none}
+  .cond.show{display:block}
+  .cond label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
+  .cond label .req{color:var(--danger)}
+
+  .form-error{
+    display:none;background:var(--danger-bg);color:var(--danger);border:1px solid var(--danger);
+    border-radius:9px;padding:9px 12px;font-size:13.5px;font-weight:500;margin-top:14px;
+  }
+  .form-error.show{display:block}
+  .form-actions{display:flex;gap:8px;margin-top:2px;flex-wrap:wrap}
+  .form-actions .btn-primary{flex:1 1 200px;justify-content:center;min-height:48px;font-size:15.5px}
+  .form-actions .btn{min-height:48px}
+
+  @media (max-width:720px){
+    .info-list{grid-template-columns:auto minmax(0,1fr)}
+    #annoForm{grid-template-columns:1fr;row-gap:5px}
+  }
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:var(--bg);padding:11px 20px;border-radius:99px;font-weight:700;font-size:14px;
+    opacity:0;pointer-events:none;transition:all .25s ease;z-index:50;max-width:92vw;text-align:center;
+    box-shadow:0 10px 30px rgba(0,0,0,.25);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (prefers-reduced-motion: reduce){
+    .progress-fill,.toast,details.guide summary .chev{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page-head">
+    <h1>情绪片段标注</h1>
+  </header>
+
+  <section class="card toolbar" aria-label="标注员与进度">
+    <div class="field">
+      <label for="annotatorId">标注员 ID</label>
+      <input id="annotatorId" type="text" placeholder="如 A03（心理学学生编号）" autocomplete="off" />
+    </div>
+    <div class="progress-box">
+      <div class="progress-text">本批进度：已标注 <span id="progDone">0</span> / <span id="progTotal">3</span> 条</div>
+      <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+    </div>
+    <div class="toolbar-actions">
+      <button class="btn" id="exportJson" type="button">导出 JSON</button>
+      <button class="btn" id="exportCsv" type="button">导出 CSV</button>
+    </div>
+  </section>
+
+  <details class="card guide" id="guide">
+    <summary>标注说明（先读一遍再开始标，点击展开/收起）<span class="chev">▾</span></summary>
+    <div class="guide-body">
+      <div>
+        <h3>主要情绪与第二情绪</h3>
+        <ul>
+          <li>先选择<b>主要情绪</b>。第二情绪指第二可能的疑似情绪；没有明确的第二种情绪时，请选择「没有第二情绪」。</li>
+          <li><b>Neutral、Other、无法判断只能作为主要情绪</b>；选择其中之一时，第二情绪自动记为无。</li>
+          <li><b>Neutral、Other、无法判断与 7 类 Ekman 情绪互斥</b>。Other 和无法判断需要补充说明。</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Neutral 和「无法判断」别混</h3>
+        <ul>
+          <li><b>Neutral</b>：片段看得清清楚楚，说话者就是没表现出情绪（平静陈述、面无表情）。这是对内容的判断。</li>
+          <li><b>无法判断</b>：片段本身没法标——脸被遮挡、片段太短、表情糊得看不清。这是片段质量问题，必须写明原因，这类片段会被排除。</li>
+          <li><b>Other</b>：有情绪，但 7 类都不贴切，如困惑、尴尬、得意、害羞、专注。必须用一句话写明是什么情绪。</li>
+        </ul>
+      </div>
+      <div>
+        <h3>整体情绪强度锚定（主情绪 + 第二情绪，1–5）</h3>
+        <table class="anchor-table">
+          <tr><th>1</th><td>微弱可辨 — 刚能看出来</td><th>4</th><td>强烈</td></tr>
+          <tr><th>2</th><td>轻微</td><th>5</th><td>极强烈</td></tr>
+          <tr><th>3</th><td>明显 — 不用细看就能认出</td><td colspan="2">Neutral 与无法判断不填强度</td></tr>
+        </table>
+      </div>
+      <div>
+        <h3>效价锚定（−5 至 +5）</h3>
+        <ul>
+          <li><b>效价 Valence</b>：−5 极不愉悦，0 是中性，+5 极愉悦。评价这个人此刻感觉有多糟或多好。</li>
+          <li>Neutral 与无法判断不填效价；Other 按你写明的情绪来评。</li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <div class="main-grid">
+
+    <!-- 当前片段 -->
+    <section class="card panel" aria-label="片段预览">
+      <h2>当前片段 <span class="sub">可重复播放，看 1–2 遍再填表</span></h2>
+      <div class="video-box">
+        <video id="player" controls playsinline preload="metadata" src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"></video>
+      </div>
+      <dl class="info-list">
+        <dt>片段 ID</dt><dd><code id="infoId">—</code></dd>
+        <dt>来源视频</dt><dd id="infoSource">—</dd>
+      </dl>
+
+    </section>
+
+    <!-- 标注表单 -->
+    <section class="card panel" aria-label="标注表单">
+      <h2>标注表单 <span class="sub">带 * 为必填</span></h2>
+      <form id="annoForm" novalidate>
+
+        <div class="form-section">
+          <h3><span class="no">1</span>主要情绪 <span class="req">*</span></h3>
+          <p class="hint">请选择片段中最主要的情绪；也可以选择 Neutral、Other 或无法判断。</p>
+          <div class="chip-row" id="primaryRow"></div>
+          <div class="chip-row" id="specialRow" style="margin-top:8px"></div>
+          <div class="cond" id="otherBox">
+            <label for="otherText">Other 是什么情绪？用一句话写明 <span class="req">*</span>（如：困惑、尴尬、得意）</label>
+            <input class="text-input" id="otherText" type="text" placeholder="如：有点尴尬的笑" autocomplete="off" />
+          </div>
+          <div class="cond" id="cannotBox">
+            <label for="cannotText">无法判断的原因 <span class="req">*</span></label>
+            <input class="text-input" id="cannotText" type="text" placeholder="如：脸被手遮挡大半，看不清表情" autocomplete="off" />
+          </div>
+          <div class="confidence-inline">
+            <h4 class="sub-question">主情绪判断的置信度 <span class="req">*</span></h4>
+            <p class="hint">你对自己对主情绪判断的确信程度是多少？</p>
+            <div class="seg-row" id="confidenceRow" role="radiogroup" aria-label="对主情绪判断的确信程度"></div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3><span class="no">2</span>第二情绪 <span class="req">*</span></h3>
+          <p class="hint">请选择第二可能的疑似情绪；没有明确的第二种情绪时，请选择「没有第二情绪」。</p>
+          <p class="zone-note" id="secondaryNote"></p>
+          <div class="chip-row" id="secondaryRow" role="group" aria-label="第二情绪"></div>
+        </div>
+
+        <div class="form-section" id="intensityZone">
+          <h3><span class="no">3</span>整体情绪强度 <span class="req">*</span></h3>
+          <p class="hint">评价主情绪与第二情绪合在一起的总体强度（1 = 微弱可辨，5 = 极强烈）。</p>
+          <p class="zone-note" id="intensityNote">已选 Neutral / 无法判断，本项不填。</p>
+          <div class="seg-row" id="intensityRow" role="radiogroup" aria-label="主情绪与第二情绪的整体强度"></div>
+        </div>
+
+        <div class="form-section" id="valenceZone">
+          <h3><span class="no">4</span>情绪效价 <span class="req">*</span></h3>
+          <p class="zone-note" id="valenceNote">已选 Neutral / 无法判断，本项不填。</p>
+          <div id="valenceBody">
+            <div class="scale-row"><b>效价 Valence</b><span class="val" id="valenceVal">未选</span></div>
+            <div class="seg-row" id="valenceRow" role="radiogroup" aria-label="情绪效价，负五到正五"></div>
+            <div class="valence-scale"><span>−5 极不愉悦</span><span>0 中性</span><span>+5 极愉悦</span></div>
+          </div>
+        </div>
+
+        <div class="form-error" id="formError" role="alert"></div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" id="prevBtn">← 上一条</button>
+          <button type="submit" class="btn btn-primary" id="submitBtn">提交并下一条</button>
+          <button type="button" class="btn btn-ghost" id="nextBtn">下一条 →</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- 片段数据 ---------- */
+  var CLIPS = [
+    {
+      id: "DEMO-0001",
+      source: "示例源视频 flower.mp4（公开样本）",
+      src: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+    },
+    {
+      id: "DEMO-0002",
+      source: "示例源视频 mov_bbb.mp4（公开样本）",
+      src: "https://www.w3schools.com/html/mov_bbb.mp4",
+    },
+    {
+      id: "DEMO-0003",
+      source: "示例源视频 ForBiggerBlazes.mp4（公开样本）",
+      src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+    }
+  ];
+
+  var EKMAN = [
+    { key: "Happy",    zh: "快乐" },
+    { key: "Sad",      zh: "悲伤" },
+    { key: "Anger",    zh: "愤怒" },
+    { key: "Fear",     zh: "恐惧" },
+    { key: "Disgust",  zh: "厌恶" },
+    { key: "Surprise", zh: "惊讶" },
+    { key: "Contempt", zh: "轻蔑" }
+  ];
+  var SPECIALS = [
+    { key: "Neutral", zh: "Neutral 中性（确实没情绪）" },
+    { key: "Other",   zh: "Other 其他情绪" },
+    { key: "CannotJudge", zh: "无法判断" }
+  ];
+  var SPECIAL_KEYS = SPECIALS.map(function(s){ return s.key; });
+  var NO_SECONDARY = "__none__";
+  var INTENSITY_LABELS = ["", "微弱可辨", "轻微", "明显", "强烈", "极强烈"];
+  var CONFIDENCE = [
+    { key: "high", zh: "高" }, { key: "medium", zh: "中" }, { key: "low", zh: "低" }
+  ];
+  var LS_KEY = "emotion-annotation-demo-v1";
+
+  /* ---------- 状态 ---------- */
+  var state = {
+    clipIndex: 0,
+    primaryEmotion: null,
+    secondaryEmotion: null, // Ekman key, __none__, or null while unanswered
+    intensity: null,
+    valence: null,
+    confidence: null,
+  };
+
+  var store = loadStore();
+
+  function loadStore(){
+    try{
+      var raw = localStorage.getItem(LS_KEY);
+      if(raw){
+        var p = JSON.parse(raw);
+        if(p && Array.isArray(p.records)) return { annotatorId: p.annotatorId || "", records: p.records };
+      }
+    }catch(e){}
+    return { annotatorId: "", records: [] };
+  }
+  function saveStore(){
+    try{ localStorage.setItem(LS_KEY, JSON.stringify(store)); }catch(e){}
+  }
+
+  /* ---------- DOM ---------- */
+  function $(id){ return document.getElementById(id); }
+  var player = $("player"), toastEl = $("toast"), toastTimer = null;
+
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 2400);
+  }
+
+  /* ---------- 构建选项 ---------- */
+  function buildChips(){
+    var primaryRow = $("primaryRow");
+    EKMAN.forEach(function(e){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.dataset.key = e.key;
+      b.innerHTML = e.zh + ' <span class="en">' + e.key + '</span>';
+      b.addEventListener("click", function(){ togglePrimary(e.key); });
+      primaryRow.appendChild(b);
+    });
+    var sr = $("specialRow");
+    SPECIALS.forEach(function(s){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "chip special"; b.dataset.key = s.key;
+      b.textContent = s.zh;
+      b.addEventListener("click", function(){ togglePrimary(s.key); });
+      sr.appendChild(b);
+    });
+
+    var secondaryRow = $("secondaryRow");
+    EKMAN.forEach(function(e){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.dataset.key = e.key;
+      b.innerHTML = e.zh + ' <span class="en">' + e.key + '</span>';
+      b.addEventListener("click", function(){ toggleSecondary(e.key); });
+      secondaryRow.appendChild(b);
+    });
+    var otherSecondary = document.createElement("button");
+    otherSecondary.type = "button"; otherSecondary.className = "chip special";
+    otherSecondary.dataset.key = "Other"; otherSecondary.textContent = "Other 其他情绪";
+    otherSecondary.addEventListener("click", function(){ toggleSecondary("Other"); });
+    secondaryRow.appendChild(otherSecondary);
+    var none = document.createElement("button");
+    none.type = "button"; none.className = "chip special"; none.dataset.key = NO_SECONDARY;
+    none.textContent = "没有第二情绪";
+    none.addEventListener("click", function(){ toggleSecondary(NO_SECONDARY); });
+    secondaryRow.appendChild(none);
+
+    var ir = $("intensityRow");
+    for(var i = 1; i <= 5; i++){
+      (function(n){
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "seg"; b.dataset.val = n;
+        b.innerHTML = n + "<small>" + INTENSITY_LABELS[n] + "</small>";
+        b.setAttribute("role","radio");
+        b.addEventListener("click", function(){ state.intensity = n; renderForm(); });
+        ir.appendChild(b);
+      })(i);
+    }
+    buildValenceRow($("valenceRow"));
+    buildSegRow($("confidenceRow"), CONFIDENCE, "confidence");
+  }
+  function buildValenceRow(container){
+    for(var i = -5; i <= 5; i++){
+      (function(n){
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "seg valence"; b.dataset.val = n;
+        b.textContent = n > 0 ? "+" + n : String(n);
+        b.setAttribute("role","radio");
+        b.addEventListener("click", function(){ state.valence = n; renderForm(); });
+        container.appendChild(b);
+      })(i);
+    }
+  }
+  function buildSegRow(container, options, field){
+    options.forEach(function(o){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "seg"; b.dataset.val = o.key; b.textContent = o.zh;
+      b.setAttribute("role","radio");
+      b.addEventListener("click", function(){ state[field] = o.key; renderForm(); });
+      container.appendChild(b);
+    });
+  }
+
+  /* ---------- 情绪选择逻辑 ---------- */
+  function isSpecialEmotion(key){
+    return SPECIAL_KEYS.indexOf(key) >= 0;
+  }
+  function togglePrimary(key){
+    var previous = state.primaryEmotion;
+    var next = previous === key ? null : key;
+    state.primaryEmotion = next;
+    state.confidence = null;
+    state.intensity = null;
+    state.valence = null;
+    if(!next){
+      state.secondaryEmotion = null;
+    }else if(isSpecialEmotion(next)){
+      state.secondaryEmotion = NO_SECONDARY;
+    }else if(previous && isSpecialEmotion(previous) || state.secondaryEmotion === next){
+      state.secondaryEmotion = null;
+    }
+    renderForm();
+  }
+  function toggleSecondary(key){
+    if(!state.primaryEmotion || isSpecialEmotion(state.primaryEmotion)) return;
+    if(key === state.primaryEmotion){
+      toast("第二情绪需要与主要情绪不同；没有第二种情绪时请选择「没有第二情绪」");
+      return;
+    }
+    var next = state.secondaryEmotion === key ? null : key;
+    if(state.secondaryEmotion !== next){
+      state.intensity = null;
+      state.valence = null;
+    }
+    state.secondaryEmotion = next;
+    renderForm();
+  }
+
+  function emotionNeedsScales(){
+    // Neutral 与无法判断不填整体强度与效价；Other 与 Ekman 要填
+    return !(state.primaryEmotion === "Neutral" || state.primaryEmotion === "CannotJudge");
+  }
+
+  /* ---------- 渲染表单 ---------- */
+  function markChips(container, value){
+    var kids = container.children;
+    for(var i = 0; i < kids.length; i++){
+      var on = (value !== null && String(value) === kids[i].dataset.key);
+      kids[i].classList.toggle("selected", on);
+      kids[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+  }
+  function markSeg(container, value){
+    var kids = container.children;
+    for(var i = 0; i < kids.length; i++){
+      var v = kids[i].dataset.val;
+      var on = (value !== null && String(value) === v);
+      kids[i].classList.toggle("selected", on);
+      kids[i].setAttribute("aria-checked", on ? "true" : "false");
+    }
+  }
+  function renderForm(){
+    markChips($("primaryRow"), state.primaryEmotion);
+    markChips($("specialRow"), state.primaryEmotion);
+    markChips($("secondaryRow"), state.secondaryEmotion);
+    var specialPrimary = isSpecialEmotion(state.primaryEmotion);
+    var secondaryLocked = !state.primaryEmotion || specialPrimary;
+    var secondaryRow = $("secondaryRow");
+    secondaryRow.classList.toggle("disabled-zone", secondaryLocked);
+    secondaryRow.setAttribute("aria-disabled", secondaryLocked ? "true" : "false");
+    for(var i = 0; i < secondaryRow.children.length; i++){
+      var secondaryKey = secondaryRow.children[i].dataset.key;
+      secondaryRow.children[i].disabled = secondaryLocked || secondaryKey === state.primaryEmotion;
+    }
+    var secondaryNote = $("secondaryNote");
+    secondaryNote.textContent = !state.primaryEmotion ? "请先选择主要情绪。" :
+      (specialPrimary ? "主要情绪为 Neutral、Other 或无法判断时，第二情绪自动记为无。" : "");
+    secondaryNote.classList.toggle("show", secondaryLocked);
+    $("otherBox").classList.toggle("show", state.primaryEmotion === "Other");
+    $("cannotBox").classList.toggle("show", state.primaryEmotion === "CannotJudge");
+
+    var need = emotionNeedsScales();
+    $("intensityZone").classList.toggle("disabled-zone", !need);
+    $("valenceBody").classList.toggle("disabled-zone", !need);
+    $("intensityNote").classList.toggle("show", !need);
+    $("valenceNote").classList.toggle("show", !need);
+
+    markSeg($("intensityRow"), state.intensity);
+    markSeg($("valenceRow"), state.valence);
+    markSeg($("confidenceRow"), state.confidence);
+    $("valenceVal").textContent = state.valence === null ? "未选" :
+      (state.valence > 0 ? "+" + state.valence : String(state.valence));
+  }
+
+  function resetForm(){
+    state.primaryEmotion = null; state.secondaryEmotion = null;
+    state.intensity = null; state.valence = null; state.confidence = null;
+    $("otherText").value = ""; $("cannotText").value = "";
+    $("formError").classList.remove("show");
+    renderForm();
+  }
+
+  /* ---------- 片段切换 ---------- */
+  function currentAnnotator(){
+    return $("annotatorId").value.trim();
+  }
+  function findRecord(clipId, annotatorId){
+    for(var i = store.records.length - 1; i >= 0; i--){
+      var r = store.records[i];
+      if(r.clip_id === clipId && r.annotator_id === annotatorId) return r;
+    }
+    return null;
+  }
+  function fillFromRecord(r){
+    resetForm();
+    if(!r) return;
+    var oldEmotions = Array.isArray(r.emotions) ? r.emotions : [];
+    state.primaryEmotion = r.primary_emotion || r.special || oldEmotions[0] || null;
+    if(isSpecialEmotion(state.primaryEmotion)){
+      state.secondaryEmotion = NO_SECONDARY;
+    }else if(r.secondary_emotion){
+      state.secondaryEmotion = r.secondary_emotion;
+    }else if(oldEmotions[1]){
+      state.secondaryEmotion = oldEmotions[1];
+    }else if(oldEmotions.length === 1 || Object.prototype.hasOwnProperty.call(r, "secondary_emotion")){
+      state.secondaryEmotion = NO_SECONDARY;
+    }else{
+      state.secondaryEmotion = null;
+    }
+    state.intensity = r.intensity != null ? r.intensity : null;
+    state.valence = r.valence != null ?
+      (r.arousal != null ? Number(r.valence) - 5 : r.valence) : null;
+    state.confidence = r.confidence || null;
+    $("otherText").value = r.other_text || "";
+    $("cannotText").value = r.cannot_judge_reason || "";
+    renderForm();
+  }
+
+  function loadClip(index){
+    state.clipIndex = (index + CLIPS.length) % CLIPS.length;
+    var clip = CLIPS[state.clipIndex];
+    player.src = clip.src;
+    player.load();
+    $("infoId").textContent = clip.id;
+    $("infoSource").textContent = clip.source;
+    fillFromRecord(findRecord(clip.id, currentAnnotator()));
+    updateProgress();
+  }
+
+  /* ---------- 进度 ---------- */
+  function updateProgress(){
+    var aid = currentAnnotator();
+    var doneIds = {};
+    store.records.forEach(function(r){
+      if(!aid || r.annotator_id === aid) doneIds[r.clip_id] = true;
+    });
+    var done = Object.keys(doneIds).length;
+    $("progDone").textContent = done;
+    $("progTotal").textContent = CLIPS.length;
+    $("progFill").style.width = (CLIPS.length ? (done / CLIPS.length) * 100 : 0) + "%";
+  }
+
+  /* ---------- 校验与提交 ---------- */
+  function showError(msg){
+    var e = $("formError");
+    e.textContent = msg;
+    e.classList.add("show");
+    e.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+
+  function validate(){
+    if(!currentAnnotator()) return "请先在页面顶部填写标注员 ID。";
+    if(!state.primaryEmotion) return "第 1 项「主要情绪」还没选。";
+    if(state.primaryEmotion === "Other" && !$("otherText").value.trim()) return "选了 Other，请用一句话写明是什么情绪。";
+    if(state.primaryEmotion === "CannotJudge" && !$("cannotText").value.trim()) return "选了「无法判断」，请写明原因（遮挡、太短、表情不清等）。";
+    if(!state.confidence) return "请先评价你对主情绪判断的确信程度。";
+    if(!state.secondaryEmotion) return "第 2 项「第二情绪」还没选；没有第二种情绪时请选择「没有第二情绪」。";
+    if(emotionNeedsScales()){
+      if(!state.intensity) return "第 3 项「整体情绪强度」还没选（1–5）。";
+      if(state.valence === null) return "第 4 项「情绪效价」还没选（−5 至 +5）。";
+    }
+    return null;
+  }
+
+  function submit(){
+    var err = validate();
+    if(err){ showError(err); return; }
+    $("formError").classList.remove("show");
+    var clip = CLIPS[state.clipIndex];
+    var need = emotionNeedsScales();
+    var special = isSpecialEmotion(state.primaryEmotion) ? state.primaryEmotion : null;
+    var secondary = state.secondaryEmotion === NO_SECONDARY ? null : state.secondaryEmotion;
+    var emotions = special ? [] : [state.primaryEmotion].concat(secondary ? [secondary] : []);
+    var record = {
+      clip_id: clip.id,
+      annotator_id: currentAnnotator(),
+      emotions: emotions,
+      primary_emotion: special ? null : state.primaryEmotion,
+      secondary_emotion: secondary,
+      special: special,
+      other_text: state.primaryEmotion === "Other" ? $("otherText").value.trim() : null,
+      cannot_judge_reason: state.primaryEmotion === "CannotJudge" ? $("cannotText").value.trim() : null,
+      intensity: need ? state.intensity : null,
+      valence: need ? state.valence : null,
+      confidence: state.confidence,
+      submitted_at: new Date().toISOString()
+    };
+    // 同一标注员同一片段重复提交 = 更新
+    var existing = findRecord(clip.id, record.annotator_id);
+    if(existing){
+      var idx = store.records.indexOf(existing);
+      store.records[idx] = record;
+      toast("已更新 " + clip.id + " 的标注");
+    }else{
+      store.records.push(record);
+      toast("已保存 " + clip.id + " 的标注");
+    }
+    saveStore();
+    // 下一条未标的，没有就顺延一条
+    var next = -1;
+    for(var k = 1; k <= CLIPS.length; k++){
+      var cand = CLIPS[(state.clipIndex + k) % CLIPS.length];
+      if(!findRecord(cand.id, record.annotator_id)){ next = (state.clipIndex + k) % CLIPS.length; break; }
+    }
+    if(next === -1) next = (state.clipIndex + 1) % CLIPS.length;
+    loadClip(next);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  /* ---------- 导出 ---------- */
+  function download(filename, content, mime){
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 800);
+  }
+  function stamp(){
+    var d = new Date();
+    function p(n){ return (n < 10 ? "0" : "") + n; }
+    return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes());
+  }
+  function exportJSON(){
+    if(!store.records.length){ toast("还没有记录可导出"); return; }
+    download("annotations-" + stamp() + ".json", JSON.stringify(store.records, null, 2), "application/json;charset=utf-8");
+    toast("已导出 JSON（共 " + store.records.length + " 条）");
+  }
+  function csvCell(v){
+    if(v === null || v === undefined) return "";
+    if(Array.isArray(v)) v = v.join("+");
+    v = String(v);
+    if(/[",\n]/.test(v)) v = '"' + v.replace(/"/g, '""') + '"';
+    return v;
+  }
+  function exportCSV(){
+    if(!store.records.length){ toast("还没有记录可导出"); return; }
+    var cols = ["clip_id","annotator_id","emotions","primary_emotion","secondary_emotion","special","other_text","cannot_judge_reason","intensity","valence","confidence","submitted_at"];
+    var lines = [cols.join(",")];
+    store.records.forEach(function(r){
+      lines.push(cols.map(function(c){ return csvCell(r[c]); }).join(","));
+    });
+    download("annotations-" + stamp() + ".csv", "﻿" + lines.join("\n"), "text/csv;charset=utf-8");
+    toast("已导出 CSV（共 " + store.records.length + " 条）");
+  }
+
+  /* ---------- 事件 ---------- */
+  $("prevBtn").addEventListener("click", function(){ loadClip(state.clipIndex - 1); });
+  $("nextBtn").addEventListener("click", function(){ loadClip(state.clipIndex + 1); });
+  $("annoForm").addEventListener("submit", function(ev){ ev.preventDefault(); submit(); });
+  $("exportJson").addEventListener("click", exportJSON);
+  $("exportCsv").addEventListener("click", exportCSV);
+  $("annotatorId").addEventListener("input", function(){
+    store.annotatorId = currentAnnotator();
+    saveStore();
+    fillFromRecord(findRecord(CLIPS[state.clipIndex].id, currentAnnotator()));
+    updateProgress();
+  });
+
+  /* ---------- 初始化 ---------- */
+  buildChips();
+  if(store.annotatorId) $("annotatorId").value = store.annotatorId;
+  loadClip(0);
+})();
+</script>
+</body>
+</html>
