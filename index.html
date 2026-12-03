@@ -86,9 +86,13 @@
   .progress-box{flex:1 1 220px;min-width:200px}
   .progress-text{font-size:13.5px;font-weight:700;margin-bottom:6px}
   .progress-text span{color:var(--accent)}
+  .progress-text .resume-hint{color:var(--muted);font-size:11.5px;font-weight:400}
   .progress-track{height:9px;border-radius:99px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}
   .progress-fill{height:100%;background:var(--accent);border-radius:99px;transition:width .35s ease;width:0%}
   .toolbar-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .connection-status{font-size:12px;color:var(--muted);align-self:center}
+  .connection-status.ready{color:var(--ok);font-weight:700}
+  .connection-status.error{color:var(--danger);font-weight:700}
   .btn{
     border:1px solid var(--line-strong);background:var(--surface);border-radius:9px;
     padding:8px 16px;min-height:40px;cursor:pointer;font-weight:700;font-size:14px;
@@ -145,7 +149,9 @@
 
   /* ---------- 表单 ---------- */
   .form-section{border-top:1px solid var(--line);padding:14px 0 4px}
-  #annoForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;row-gap:7px;align-items:start}
+  #annoForm{display:grid;grid-template-columns:minmax(0,1fr);row-gap:10px;align-items:start}
+  .question-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;align-items:start}
+  .question-column{display:flex;flex-direction:column;gap:7px;min-width:0}
   #annoForm .form-section{padding:8px 0 2px}
   #annoForm .form-section:first-of-type{padding-top:0}
   #annoForm .form-error,#annoForm .form-actions{grid-column:1/-1}
@@ -218,7 +224,8 @@
 
   @media (max-width:720px){
     .info-list{grid-template-columns:auto minmax(0,1fr)}
-    #annoForm{grid-template-columns:1fr;row-gap:5px}
+    .question-columns{grid-template-columns:1fr;row-gap:5px}
+    #annoForm{row-gap:5px}
   }
   .toast{
     position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
@@ -245,10 +252,11 @@
       <input id="annotatorId" type="text" placeholder="如 A03（心理学学生编号）" autocomplete="off" />
     </div>
     <div class="progress-box">
-      <div class="progress-text">本批进度：已标注 <span id="progDone">0</span> / <span id="progTotal">3</span> 条</div>
+      <div class="progress-text">本批进度：已标注 <span id="progDone">0</span> / <span id="progTotal">3</span> 条 <span class="resume-hint">· 同一浏览器可续标</span></div>
       <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
     </div>
     <div class="toolbar-actions">
+      <span class="connection-status" id="connectionStatus" role="status">正在连接 Supabase…</span>
       <button class="btn" id="exportJson" type="button">导出 JSON</button>
       <button class="btn" id="exportCsv" type="button">导出 CSV</button>
     </div>
@@ -318,8 +326,9 @@
     <section class="card panel" aria-label="标注表单">
       <h2>标注表单 <span class="sub">带 * 为必填</span></h2>
       <form id="annoForm" novalidate>
-
-        <div class="form-section">
+        <div class="question-columns">
+          <div class="question-column">
+        <div class="form-section" id="primarySection">
           <h3><span class="no">1</span>主要情绪 <span class="req">*</span></h3>
           <p class="hint">请选择片段中最主要的情绪；也可以选择 Neutral、Other 或无法判断。</p>
           <div class="chip-row" id="primaryRow"></div>
@@ -339,7 +348,7 @@
           </div>
         </div>
 
-        <div class="form-section">
+        <div class="form-section" id="secondarySection">
           <h3><span class="no">2</span>第二情绪 <span class="req">*</span></h3>
           <p class="hint">请选择第二可能的疑似情绪；没有明确的第二种情绪时，请选择「没有第二情绪」。</p>
           <p class="zone-note" id="secondaryNote"></p>
@@ -350,9 +359,11 @@
           </div>
         </div>
 
+          </div>
+          <div class="question-column">
         <div class="form-section" id="intensityZone">
           <h3><span class="no">3</span>整体情绪强度 <span class="req">*</span></h3>
-          <p class="hint">参考 RAVDESS，请判断片段中情绪的整体强弱。主情绪与第二情绪合在一起评。</p>
+          <p class="hint">请判断片段中情绪的整体强弱。主情绪与第二情绪合在一起评。</p>
           <p class="zone-note" id="intensityNote">已选 Neutral / 无法判断，本项不填。</p>
           <div class="seg-row" id="intensityRow" role="radiogroup" aria-label="主情绪与第二情绪的整体强度"></div>
         </div>
@@ -361,7 +372,7 @@
           <h3><span class="no">4</span>情绪效价 <span class="req">*</span></h3>
           <p class="zone-note" id="valenceNote">无法判断时，本项不填。</p>
           <div id="valenceBody">
-            <p class="hint">参考 DEAP，请判断画面这个人此刻有多不愉悦、或多愉悦？</p>
+            <p class="hint">请判断画面这个人此刻有多不愉悦、或多愉悦？</p>
             <div class="scale-row"><b>效价 Valence（1–9）</b><span class="val" id="valenceVal">未选</span></div>
             <div class="seg-row scale-nine" id="valenceRow" role="radiogroup" aria-label="情绪效价，1 到 9"></div>
             <div class="valence-scale"><span>1 极不愉悦</span><span>3 不愉悦</span><span>5 中性</span><span>7 愉悦</span><span>9 极愉悦</span></div>
@@ -372,10 +383,12 @@
           <h3><span class="no">5</span>唤醒度 <span class="req">*</span></h3>
           <p class="zone-note" id="arousalNote">无法判断时，本项不填。</p>
           <div id="arousalBody">
-            <p class="hint">参考 DEAP，请判断画面主人公此刻的激活、兴奋水平。唤醒度与愉悦与否无关。</p>
+            <p class="hint">请判断画面主人公此刻的激活、兴奋水平。唤醒度与愉悦与否无关。</p>
             <div class="scale-row"><b>唤醒度 Arousal（1–9）</b><span class="val" id="arousalVal">未选</span></div>
             <div class="seg-row scale-nine" id="arousalRow" role="radiogroup" aria-label="唤醒度，1 到 9"></div>
             <div class="valence-scale"><span>1 极平静</span><span>3 偏低</span><span>5 中等</span><span>7 偏高</span><span>9 极激活</span></div>
+          </div>
+        </div>
           </div>
         </div>
 
@@ -394,9 +407,14 @@
 
 <div class="toast" id="toast" role="status"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script>
 (function(){
   "use strict";
+
+  var SUPABASE_URL = "https://kvsbgjktfrquuhscmcfl.supabase.co";
+  var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_lKaC4edtvId-NqzpnCqaYQ_Ot2L3x8T";
+  var ANNOTATION_TABLE = "emotion_annotations";
 
   /* ---------- 片段数据 ---------- */
   var CLIPS = [
@@ -451,24 +469,254 @@
   };
 
   var store = loadStore();
+  var legacyRecords = store.records.slice();
+  store.records = [];
+  var supabaseClient = window.supabase && typeof window.supabase.createClient === "function"
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+    : null;
+  var currentUserId = null;
+  var databaseReady = false;
+  var isSaving = false;
+  var formDirty = false;
 
   function loadStore(){
     try{
       var raw = localStorage.getItem(LS_KEY);
       if(raw){
         var p = JSON.parse(raw);
-        if(p && Array.isArray(p.records)) return { annotatorId: p.annotatorId || "", records: p.records };
+        if(p && Array.isArray(p.records)) return {
+          annotatorId: p.annotatorId || "",
+          records: p.records,
+          resumeData: p.resumeData && typeof p.resumeData === "object" && p.resumeData.byAnnotator
+            ? p.resumeData
+            : { byAnnotator: {} }
+        };
       }
     }catch(e){}
-    return { annotatorId: "", records: [] };
+    return { annotatorId: "", records: [], resumeData: { byAnnotator: {} } };
   }
   function saveStore(){
-    try{ localStorage.setItem(LS_KEY, JSON.stringify(store)); }catch(e){}
+    try{
+      localStorage.setItem(LS_KEY, JSON.stringify({
+        annotatorId: store.annotatorId,
+        records: legacyRecords,
+        resumeData: store.resumeData
+      }));
+    }catch(e){}
+  }
+
+  function resumeKey(annotatorId){
+    var id = String(annotatorId || "").trim();
+    return id || "__unassigned_annotator__";
+  }
+
+  function getResumeEntry(annotatorId, create){
+    if(!store.resumeData || typeof store.resumeData !== "object") store.resumeData = { byAnnotator: {} };
+    if(!store.resumeData.byAnnotator || typeof store.resumeData.byAnnotator !== "object") store.resumeData.byAnnotator = {};
+    var key = resumeKey(annotatorId);
+    var entry = store.resumeData.byAnnotator[key];
+    if(!entry && create){
+      entry = { clipIndex: 0, clipId: null, drafts: {} };
+      store.resumeData.byAnnotator[key] = entry;
+    }
+    if(entry && (!entry.drafts || typeof entry.drafts !== "object")) entry.drafts = {};
+    return entry || null;
+  }
+
+  function getSavedClipIndex(annotatorId, fallback){
+    var entry = getResumeEntry(annotatorId, false);
+    if(!entry) return fallback;
+    if(entry.clipId){
+      for(var i = 0; i < CLIPS.length; i++){
+        if(CLIPS[i].id === entry.clipId) return i;
+      }
+    }
+    var index = Number(entry.clipIndex);
+    return Number.isInteger(index) && index >= 0 && index < CLIPS.length ? index : fallback;
+  }
+
+  function captureFormDraft(){
+    return {
+      primaryEmotion: state.primaryEmotion,
+      secondaryEmotion: state.secondaryEmotion,
+      intensity: state.intensity,
+      valence: state.valence,
+      arousal: state.arousal,
+      confidence: state.confidence,
+      otherText: $("otherText").value,
+      secondaryOtherText: $("secondaryOtherText").value,
+      cannotText: $("cannotText").value
+    };
+  }
+
+  function saveResumeState(annotatorId, preserveDraftTimestamp){
+    var aid = annotatorId === undefined ? currentAnnotator() : String(annotatorId || "").trim();
+    var clip = CLIPS[state.clipIndex];
+    if(!clip) return;
+    var entry = getResumeEntry(aid, true);
+    var previousDraft = entry.drafts[clip.id];
+    entry.clipIndex = state.clipIndex;
+    entry.clipId = clip.id;
+    entry.savedAt = new Date().toISOString();
+    if(!formDirty){
+      delete entry.drafts[clip.id];
+    }else{
+      var draft = captureFormDraft();
+      draft.savedAt = preserveDraftTimestamp && previousDraft && previousDraft.savedAt
+        ? previousDraft.savedAt
+        : entry.savedAt;
+      entry.drafts[clip.id] = draft;
+    }
+    saveStore();
+  }
+
+  function clearSavedDraft(annotatorId, clipId){
+    var entry = getResumeEntry(annotatorId, false);
+    if(entry && entry.drafts[clipId]){
+      delete entry.drafts[clipId];
+      saveStore();
+    }
+  }
+
+  function setConnectionStatus(message, kind){
+    var el = $("connectionStatus");
+    el.textContent = message;
+    el.classList.toggle("ready", kind === "ready");
+    el.classList.toggle("error", kind === "error");
   }
 
   /* ---------- DOM ---------- */
   function $(id){ return document.getElementById(id); }
   var player = $("player"), toastEl = $("toast"), toastTimer = null;
+
+  function recordKey(record){
+    return String(record.clip_id || "") + "\u0000" + String(record.annotator_id || "");
+  }
+
+  function toRemoteRecord(record){
+    var primary = record.primary_emotion || null;
+    var special = SPECIAL_KEYS.indexOf(record.special) >= 0 ? record.special : null;
+    if(!special && SPECIAL_KEYS.indexOf(primary) >= 0){
+      special = primary;
+      primary = null;
+    }
+    if(!primary && !special && Array.isArray(record.emotions)) primary = record.emotions[0] || null;
+    if(!special && SPECIAL_KEYS.indexOf(primary) >= 0){
+      special = primary;
+      primary = null;
+    }
+    if(special) primary = null;
+
+    var secondary = record.secondary_emotion;
+    if(secondary === NO_SECONDARY) secondary = null;
+    if(secondary == null && !special && Array.isArray(record.emotions)) secondary = record.emotions[1] || null;
+    if(special) secondary = null;
+
+    var otherText = record.other_text ? String(record.other_text).trim() : null;
+    var secondaryOtherText = record.secondary_other_text ? String(record.secondary_other_text).trim() : null;
+    var cannotReason = record.cannot_judge_reason ? String(record.cannot_judge_reason).trim() : null;
+    var intensity = record.intensity == null ? null : Number(record.intensity);
+    var valence = record.valence == null ? null : restoreValence(record);
+    var arousal = record.arousal == null ? null : Number(record.arousal);
+    var confidence = record.confidence || null;
+    var annotatorId = record.annotator_id ? String(record.annotator_id).trim() : "";
+
+    if(!record.clip_id || !annotatorId || ["high","medium","low"].indexOf(confidence) < 0) return null;
+    if(!special && ["Happy","Sad","Anger","Fear","Disgust","Surprise","Contempt"].indexOf(primary) < 0) return null;
+    if(secondary != null && ["Happy","Sad","Anger","Fear","Disgust","Surprise","Contempt","Other"].indexOf(secondary) < 0) return null;
+    if(primary && secondary === primary) return null;
+    if(special === "Other" && !otherText) return null;
+    if(special === "CannotJudge" && !cannotReason) return null;
+    if(secondary === "Other" && !secondaryOtherText) return null;
+    if(special === "Neutral" || special === "CannotJudge") intensity = null;
+    else if(intensity == null || !Number.isInteger(intensity) || intensity < 1 || intensity > 5) return null;
+    if(valence != null && (!Number.isInteger(valence) || valence < 1 || valence > 9)) return null;
+    if(arousal != null && (!Number.isInteger(arousal) || arousal < 1 || arousal > 9)) return null;
+    if(special === "CannotJudge"){ valence = null; arousal = null; }
+    else if(valence == null || arousal == null) return null;
+
+    return {
+      clip_id: String(record.clip_id),
+      annotator_id: annotatorId,
+      emotions: special ? [] : [primary].concat(secondary ? [secondary] : []),
+      primary_emotion: primary,
+      secondary_emotion: secondary || null,
+      special: special,
+      other_text: special === "Other" ? otherText : null,
+      secondary_other_text: secondary === "Other" ? secondaryOtherText : null,
+      cannot_judge_reason: special === "CannotJudge" ? cannotReason : null,
+      intensity: intensity,
+      valence: valence,
+      arousal: arousal,
+      confidence: confidence,
+      submitted_at: record.submitted_at || new Date().toISOString()
+    };
+  }
+
+  async function loadRemoteRecords(){
+    var legacyPayload = legacyRecords.map(toRemoteRecord).filter(Boolean).map(function(record){
+      return Object.assign({ user_id: currentUserId }, record);
+    });
+    if(legacyPayload.length){
+      var migration = await supabaseClient.from(ANNOTATION_TABLE).upsert(legacyPayload, {
+        onConflict: "user_id,annotator_id,clip_id",
+        ignoreDuplicates: true
+      });
+      if(migration.error) throw migration.error;
+    }
+
+    var result = await supabaseClient
+      .from(ANNOTATION_TABLE)
+      .select("clip_id,annotator_id,emotions,primary_emotion,secondary_emotion,special,other_text,secondary_other_text,cannot_judge_reason,intensity,valence,arousal,confidence,submitted_at")
+      .order("submitted_at", { ascending: true });
+    if(result.error) throw result.error;
+
+    var remoteRecords = result.data || [];
+    var remoteKeys = {};
+    remoteRecords.forEach(function(record){ remoteKeys[recordKey(record)] = true; });
+    legacyRecords = legacyRecords.filter(function(record){ return !remoteKeys[recordKey(record)]; });
+    store.records = remoteRecords.concat(legacyRecords);
+    saveStore();
+  }
+
+  function connectionErrorMessage(error){
+    var message = error && error.message ? error.message : String(error || "未知错误");
+    if(/anonymous.*(disabled|not enabled)|anonymous sign-in.*disabled/i.test(message)){
+      return "匿名登录未启用：请在 Supabase Authentication → Sign In / Providers 开启 Anonymous Sign-Ins。";
+    }
+    return "Supabase 连接失败：" + message;
+  }
+
+  async function initializeBackend(){
+    setConnectionStatus("正在连接 Supabase…", "");
+    try{
+      if(!supabaseClient) throw new Error("Supabase JavaScript 库未能加载，请刷新页面重试。");
+      var sessionResult = await supabaseClient.auth.getSession();
+      if(sessionResult.error) throw sessionResult.error;
+      var user = sessionResult.data.session && sessionResult.data.session.user;
+      if(user && !user.is_anonymous) throw new Error("此页面需要匿名登录会话，请在此页面刷新后重试。");
+      if(!user){
+        var signInResult = await supabaseClient.auth.signInAnonymously();
+        if(signInResult.error) throw signInResult.error;
+        user = signInResult.data.user;
+      }
+      if(!user || !user.is_anonymous) throw new Error("Supabase 未返回匿名登录会话。");
+      currentUserId = user.id;
+      await loadRemoteRecords();
+      databaseReady = true;
+      updateProgress();
+      loadClip(state.clipIndex);
+      setConnectionStatus(
+        legacyRecords.length ? "已连接；有 " + legacyRecords.length + " 条旧记录仍保存在本机" : "Supabase 已连接 · 标注实时同步",
+        legacyRecords.length ? "" : "ready"
+      );
+    }catch(error){
+      databaseReady = false;
+      store.records = legacyRecords.slice();
+      loadClip(state.clipIndex);
+      setConnectionStatus(connectionErrorMessage(error), "error");
+    }
+  }
 
   function toast(msg){
     toastEl.textContent = msg;
@@ -522,7 +770,7 @@
         b.type = "button"; b.className = "seg"; b.dataset.val = n;
         b.innerHTML = n + "<small>" + INTENSITY_LABELS[n] + "</small>";
         b.setAttribute("role","radio");
-        b.addEventListener("click", function(){ state.intensity = n; renderForm(); });
+        b.addEventListener("click", function(){ state.intensity = n; formDirty = true; renderForm(); saveResumeState(); });
         ir.appendChild(b);
       })(i);
     }
@@ -537,7 +785,7 @@
         b.type = "button"; b.className = "seg valence"; b.dataset.val = n;
         b.textContent = String(n);
         b.setAttribute("role","radio");
-        b.addEventListener("click", function(){ state[field] = n; renderForm(); });
+        b.addEventListener("click", function(){ state[field] = n; formDirty = true; renderForm(); saveResumeState(); });
         container.appendChild(b);
       })(i);
     }
@@ -547,7 +795,7 @@
       var b = document.createElement("button");
       b.type = "button"; b.className = "seg"; b.dataset.val = o.key; b.textContent = o.zh;
       b.setAttribute("role","radio");
-      b.addEventListener("click", function(){ state[field] = o.key; renderForm(); });
+      b.addEventListener("click", function(){ state[field] = o.key; formDirty = true; renderForm(); saveResumeState(); });
       container.appendChild(b);
     });
   }
@@ -560,6 +808,7 @@
     var previous = state.primaryEmotion;
     var next = previous === key ? null : key;
     state.primaryEmotion = next;
+    formDirty = true;
     state.confidence = null;
     state.intensity = null;
     state.valence = null;
@@ -572,6 +821,7 @@
       state.secondaryEmotion = null;
     }
     renderForm();
+    saveResumeState();
   }
   function toggleSecondary(key){
     if(!state.primaryEmotion || isSpecialEmotion(state.primaryEmotion)) return;
@@ -586,7 +836,9 @@
       state.arousal = null;
     }
     state.secondaryEmotion = next;
+    formDirty = true;
     renderForm();
+    saveResumeState();
   }
 
   function emotionNeedsIntensity(){
@@ -669,6 +921,7 @@
     state.intensity = null; state.valence = null; state.arousal = null; state.confidence = null;
     $("otherText").value = ""; $("secondaryOtherText").value = ""; $("cannotText").value = "";
     $("formError").classList.remove("show");
+    formDirty = false;
     renderForm();
   }
 
@@ -709,6 +962,22 @@
     renderForm();
   }
 
+  function fillFromDraft(draft){
+    resetForm();
+    if(!draft) return;
+    formDirty = true;
+    state.primaryEmotion = draft.primaryEmotion || null;
+    state.secondaryEmotion = draft.secondaryEmotion || null;
+    state.intensity = draft.intensity == null ? null : Number(draft.intensity);
+    state.valence = draft.valence == null ? null : Number(draft.valence);
+    state.arousal = draft.arousal == null ? null : Number(draft.arousal);
+    state.confidence = draft.confidence || null;
+    $("otherText").value = typeof draft.otherText === "string" ? draft.otherText : "";
+    $("secondaryOtherText").value = typeof draft.secondaryOtherText === "string" ? draft.secondaryOtherText : "";
+    $("cannotText").value = typeof draft.cannotText === "string" ? draft.cannotText : "";
+    renderForm();
+  }
+
   function restoreValence(record){
     var value = Number(record.valence);
     if(!isFinite(value)) return null;
@@ -724,8 +993,20 @@
     player.load();
     $("infoId").textContent = clip.id;
     $("infoSource").textContent = clip.source;
-    fillFromRecord(findRecord(clip.id, currentAnnotator()));
+    var record = findRecord(clip.id, currentAnnotator());
+    var entry = getResumeEntry(currentAnnotator(), false);
+    var draft = entry && entry.drafts[clip.id];
+    var recordTime = record && record.submitted_at ? new Date(record.submitted_at).getTime() : 0;
+    var draftTime = draft && draft.savedAt ? new Date(draft.savedAt).getTime() : 0;
+    var restoredDraft = false;
+    if(record && (!draft || !draftTime || draftTime < recordTime)){
+      fillFromRecord(record);
+    }else{
+      if(draft){ fillFromDraft(draft); restoredDraft = true; }
+      else resetForm();
+    }
     updateProgress();
+    saveResumeState(undefined, restoredDraft);
   }
 
   /* ---------- 进度 ---------- */
@@ -765,7 +1046,12 @@
     return null;
   }
 
-  function submit(){
+  async function submit(){
+    if(!databaseReady){
+      showError("Supabase 尚未连接，当前标注还不能提交。请检查顶部连接状态。");
+      return;
+    }
+    if(isSaving) return;
     var err = validate();
     if(err){ showError(err); return; }
     $("formError").classList.remove("show");
@@ -791,26 +1077,51 @@
       confidence: state.confidence,
       submitted_at: new Date().toISOString()
     };
-    // 同一标注员同一片段重复提交 = 更新
-    var existing = findRecord(clip.id, record.annotator_id);
-    if(existing){
-      var idx = store.records.indexOf(existing);
-      store.records[idx] = record;
-      toast("已更新 " + clip.id + " 的标注");
-    }else{
-      store.records.push(record);
-      toast("已保存 " + clip.id + " 的标注");
+    var wasExisting = Boolean(findRecord(clip.id, record.annotator_id));
+    isSaving = true;
+    $("submitBtn").disabled = true;
+    $("prevBtn").disabled = true;
+    $("nextBtn").disabled = true;
+    setConnectionStatus("正在提交标注…", "");
+    try{
+      var response = await supabaseClient.from(ANNOTATION_TABLE).upsert(
+        Object.assign({ user_id: currentUserId }, record),
+        { onConflict: "user_id,annotator_id,clip_id" }
+      );
+      if(response.error) throw response.error;
+
+      var existing = findRecord(clip.id, record.annotator_id);
+      if(existing){
+        store.records[store.records.indexOf(existing)] = record;
+      }else{
+        store.records.push(record);
+      }
+      legacyRecords = legacyRecords.filter(function(localRecord){
+        return recordKey(localRecord) !== recordKey(record);
+      });
+      clearSavedDraft(record.annotator_id, record.clip_id);
+      saveStore();
+      formDirty = false;
+      setConnectionStatus("Supabase 已连接 · 标注实时同步", "ready");
+      toast((wasExisting ? "已更新 " : "已保存 ") + clip.id + " 的标注");
+
+      var next = -1;
+      for(var k = 1; k <= CLIPS.length; k++){
+        var cand = CLIPS[(state.clipIndex + k) % CLIPS.length];
+        if(!findRecord(cand.id, record.annotator_id)){ next = (state.clipIndex + k) % CLIPS.length; break; }
+      }
+      if(next === -1) next = (state.clipIndex + 1) % CLIPS.length;
+      loadClip(next);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }catch(error){
+      showError("Supabase 保存失败：" + (error && error.message ? error.message : String(error)));
+      setConnectionStatus("同步失败，请检查网络后重试", "error");
+    }finally{
+      isSaving = false;
+      $("submitBtn").disabled = false;
+      $("prevBtn").disabled = false;
+      $("nextBtn").disabled = false;
     }
-    saveStore();
-    // 下一条未标的，没有就顺延一条
-    var next = -1;
-    for(var k = 1; k <= CLIPS.length; k++){
-      var cand = CLIPS[(state.clipIndex + k) % CLIPS.length];
-      if(!findRecord(cand.id, record.annotator_id)){ next = (state.clipIndex + k) % CLIPS.length; break; }
-    }
-    if(next === -1) next = (state.clipIndex + 1) % CLIPS.length;
-    loadClip(next);
-    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   /* ---------- 导出 ---------- */
@@ -852,24 +1163,35 @@
   }
 
   /* ---------- 事件 ---------- */
-  $("prevBtn").addEventListener("click", function(){ loadClip(state.clipIndex - 1); });
-  $("nextBtn").addEventListener("click", function(){ loadClip(state.clipIndex + 1); });
+  $("prevBtn").addEventListener("click", function(){ saveResumeState(undefined, true); loadClip(state.clipIndex - 1); });
+  $("nextBtn").addEventListener("click", function(){ saveResumeState(undefined, true); loadClip(state.clipIndex + 1); });
   $("annoForm").addEventListener("submit", function(ev){ ev.preventDefault(); submit(); });
   $("exportJson").addEventListener("click", exportJSON);
   $("exportCsv").addEventListener("click", exportCSV);
   $("annotatorId").addEventListener("input", function(){
-    store.annotatorId = currentAnnotator();
+    var previousAnnotatorId = store.annotatorId || "";
+    var nextAnnotatorId = currentAnnotator();
+    if(previousAnnotatorId !== nextAnnotatorId) saveResumeState(previousAnnotatorId, true);
+    store.annotatorId = nextAnnotatorId;
     saveStore();
-    fillFromRecord(findRecord(CLIPS[state.clipIndex].id, currentAnnotator()));
-    updateProgress();
+    loadClip(getSavedClipIndex(nextAnnotatorId, state.clipIndex));
+  });
+  ["otherText","secondaryOtherText","cannotText"].forEach(function(id){
+    $(id).addEventListener("input", function(){ formDirty = true; saveResumeState(); });
+  });
+  window.addEventListener("pagehide", function(){ saveResumeState(undefined, true); });
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "hidden") saveResumeState(undefined, true);
   });
 
   /* ---------- 初始化 ---------- */
   buildChips();
   if(store.annotatorId) $("annotatorId").value = store.annotatorId;
-  loadClip(0);
+  loadClip(getSavedClipIndex(store.annotatorId, 0));
+  initializeBackend();
 })();
 </script>
 </body>
 </html>
+
 
