@@ -145,7 +145,9 @@
 
   /* ---------- 表单 ---------- */
   .form-section{border-top:1px solid var(--line);padding:14px 0 4px}
-  #annoForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;row-gap:7px;align-items:start}
+  #annoForm{display:grid;grid-template-columns:minmax(0,1fr);row-gap:10px;align-items:start}
+  .question-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;align-items:start}
+  .question-column{display:flex;flex-direction:column;gap:7px;min-width:0}
   #annoForm .form-section{padding:8px 0 2px}
   #annoForm .form-section:first-of-type{padding-top:0}
   #annoForm .form-error,#annoForm .form-actions{grid-column:1/-1}
@@ -218,7 +220,8 @@
 
   @media (max-width:720px){
     .info-list{grid-template-columns:auto minmax(0,1fr)}
-    #annoForm{grid-template-columns:1fr;row-gap:5px}
+    .question-columns{grid-template-columns:1fr;row-gap:5px}
+    #annoForm{row-gap:5px}
   }
   .toast{
     position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
@@ -318,8 +321,9 @@
     <section class="card panel" aria-label="标注表单">
       <h2>标注表单 <span class="sub">带 * 为必填</span></h2>
       <form id="annoForm" novalidate>
-
-        <div class="form-section">
+        <div class="question-columns">
+          <div class="question-column">
+        <div class="form-section" id="primarySection">
           <h3><span class="no">1</span>主要情绪 <span class="req">*</span></h3>
           <p class="hint">请选择片段中最主要的情绪；也可以选择 Neutral、Other 或无法判断。</p>
           <div class="chip-row" id="primaryRow"></div>
@@ -339,7 +343,7 @@
           </div>
         </div>
 
-        <div class="form-section">
+        <div class="form-section" id="secondarySection">
           <h3><span class="no">2</span>第二情绪 <span class="req">*</span></h3>
           <p class="hint">请选择第二可能的疑似情绪；没有明确的第二种情绪时，请选择「没有第二情绪」。</p>
           <p class="zone-note" id="secondaryNote"></p>
@@ -350,9 +354,11 @@
           </div>
         </div>
 
+          </div>
+          <div class="question-column">
         <div class="form-section" id="intensityZone">
           <h3><span class="no">3</span>整体情绪强度 <span class="req">*</span></h3>
-          <p class="hint">参考 RAVDESS，请判断片段中情绪的整体强弱。主情绪与第二情绪合在一起评。</p>
+          <p class="hint">请判断片段中情绪的整体强弱。主情绪与第二情绪合在一起评。</p>
           <p class="zone-note" id="intensityNote">已选 Neutral / 无法判断，本项不填。</p>
           <div class="seg-row" id="intensityRow" role="radiogroup" aria-label="主情绪与第二情绪的整体强度"></div>
         </div>
@@ -361,7 +367,7 @@
           <h3><span class="no">4</span>情绪效价 <span class="req">*</span></h3>
           <p class="zone-note" id="valenceNote">无法判断时，本项不填。</p>
           <div id="valenceBody">
-            <p class="hint">参考 DEAP，请判断画面这个人此刻有多不愉悦、或多愉悦？</p>
+            <p class="hint">请判断画面这个人此刻有多不愉悦、或多愉悦？</p>
             <div class="scale-row"><b>效价 Valence（1–9）</b><span class="val" id="valenceVal">未选</span></div>
             <div class="seg-row scale-nine" id="valenceRow" role="radiogroup" aria-label="情绪效价，1 到 9"></div>
             <div class="valence-scale"><span>1 极不愉悦</span><span>3 不愉悦</span><span>5 中性</span><span>7 愉悦</span><span>9 极愉悦</span></div>
@@ -372,10 +378,12 @@
           <h3><span class="no">5</span>唤醒度 <span class="req">*</span></h3>
           <p class="zone-note" id="arousalNote">无法判断时，本项不填。</p>
           <div id="arousalBody">
-            <p class="hint">参考 DEAP，请判断画面主人公此刻的激活、兴奋水平。唤醒度与愉悦与否无关。</p>
+            <p class="hint">请判断画面主人公此刻的激活、兴奋水平。唤醒度与愉悦与否无关。</p>
             <div class="scale-row"><b>唤醒度 Arousal（1–9）</b><span class="val" id="arousalVal">未选</span></div>
             <div class="seg-row scale-nine" id="arousalRow" role="radiogroup" aria-label="唤醒度，1 到 9"></div>
             <div class="valence-scale"><span>1 极平静</span><span>3 偏低</span><span>5 中等</span><span>7 偏高</span><span>9 极激活</span></div>
+          </div>
+        </div>
           </div>
         </div>
 
@@ -872,4 +880,5 @@
 </script>
 </body>
 </html>
+
 
