@@ -518,8 +518,12 @@
       special = primary;
       primary = null;
     }
-    if(special) primary = null;
     if(!primary && !special && Array.isArray(record.emotions)) primary = record.emotions[0] || null;
+    if(!special && SPECIAL_KEYS.indexOf(primary) >= 0){
+      special = primary;
+      primary = null;
+    }
+    if(special) primary = null;
 
     var secondary = record.secondary_emotion;
     if(secondary === NO_SECONDARY) secondary = null;
