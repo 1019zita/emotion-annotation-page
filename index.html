@@ -89,6 +89,9 @@
   .progress-track{height:9px;border-radius:99px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}
   .progress-fill{height:100%;background:var(--accent);border-radius:99px;transition:width .35s ease;width:0%}
   .toolbar-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .connection-status{font-size:12px;color:var(--muted);align-self:center}
+  .connection-status.ready{color:var(--ok);font-weight:700}
+  .connection-status.error{color:var(--danger);font-weight:700}
   .btn{
     border:1px solid var(--line-strong);background:var(--surface);border-radius:9px;
     padding:8px 16px;min-height:40px;cursor:pointer;font-weight:700;font-size:14px;
@@ -252,6 +255,7 @@
       <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
     </div>
     <div class="toolbar-actions">
+      <span class="connection-status" id="connectionStatus" role="status">正在连接 Supabase…</span>
       <button class="btn" id="exportJson" type="button">导出 JSON</button>
       <button class="btn" id="exportCsv" type="button">导出 CSV</button>
     </div>
@@ -402,9 +406,14 @@
 
 <div class="toast" id="toast" role="status"></div>
 
-<script>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm";
 (function(){
   "use strict";
+
+  var SUPABASE_URL = "https://kvsbgjktfrquuhscmcfl.supabase.co";
+  var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_lKaC4edtvId-NqzpnCqaYQ_Ot2L3x8T";
+  var ANNOTATION_TABLE = "emotion_annotations";
 
   /* ---------- 片段数据 ---------- */
   var CLIPS = [
@@ -459,6 +468,12 @@
   };
 
   var store = loadStore();
+  var legacyRecords = store.records.slice();
+  store.records = [];
+  var supabaseClient = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  var currentUserId = null;
+  var databaseReady = false;
+  var isSaving = false;
 
   function loadStore(){
     try{
@@ -471,12 +486,148 @@
     return { annotatorId: "", records: [] };
   }
   function saveStore(){
-    try{ localStorage.setItem(LS_KEY, JSON.stringify(store)); }catch(e){}
+    try{
+      localStorage.setItem(LS_KEY, JSON.stringify({
+        annotatorId: store.annotatorId,
+        records: legacyRecords
+      }));
+    }catch(e){}
+  }
+
+  function setConnectionStatus(message, kind){
+    var el = $("connectionStatus");
+    el.textContent = message;
+    el.classList.toggle("ready", kind === "ready");
+    el.classList.toggle("error", kind === "error");
   }
 
   /* ---------- DOM ---------- */
   function $(id){ return document.getElementById(id); }
   var player = $("player"), toastEl = $("toast"), toastTimer = null;
+
+  function recordKey(record){
+    return String(record.clip_id || "") + "\u0000" + String(record.annotator_id || "");
+  }
+
+  function toRemoteRecord(record){
+    var primary = record.primary_emotion || null;
+    var special = SPECIAL_KEYS.indexOf(record.special) >= 0 ? record.special : null;
+    if(!special && SPECIAL_KEYS.indexOf(primary) >= 0){
+      special = primary;
+      primary = null;
+    }
+    if(special) primary = null;
+    if(!primary && !special && Array.isArray(record.emotions)) primary = record.emotions[0] || null;
+
+    var secondary = record.secondary_emotion;
+    if(secondary === NO_SECONDARY) secondary = null;
+    if(secondary == null && !special && Array.isArray(record.emotions)) secondary = record.emotions[1] || null;
+    if(special) secondary = null;
+
+    var otherText = record.other_text ? String(record.other_text).trim() : null;
+    var secondaryOtherText = record.secondary_other_text ? String(record.secondary_other_text).trim() : null;
+    var cannotReason = record.cannot_judge_reason ? String(record.cannot_judge_reason).trim() : null;
+    var intensity = record.intensity == null ? null : Number(record.intensity);
+    var valence = record.valence == null ? null : restoreValence(record);
+    var arousal = record.arousal == null ? null : Number(record.arousal);
+    var confidence = record.confidence || null;
+    var annotatorId = record.annotator_id ? String(record.annotator_id).trim() : "";
+
+    if(!record.clip_id || !annotatorId || ["high","medium","low"].indexOf(confidence) < 0) return null;
+    if(!special && ["Happy","Sad","Anger","Fear","Disgust","Surprise","Contempt"].indexOf(primary) < 0) return null;
+    if(secondary != null && ["Happy","Sad","Anger","Fear","Disgust","Surprise","Contempt","Other"].indexOf(secondary) < 0) return null;
+    if(primary && secondary === primary) return null;
+    if(special === "Other" && !otherText) return null;
+    if(special === "CannotJudge" && !cannotReason) return null;
+    if(secondary === "Other" && !secondaryOtherText) return null;
+    if(special === "Neutral" || special === "CannotJudge") intensity = null;
+    else if(intensity == null || !Number.isInteger(intensity) || intensity < 1 || intensity > 5) return null;
+    if(valence != null && (!Number.isInteger(valence) || valence < 1 || valence > 9)) return null;
+    if(arousal != null && (!Number.isInteger(arousal) || arousal < 1 || arousal > 9)) return null;
+    if(special === "CannotJudge"){ valence = null; arousal = null; }
+    else if(valence == null || arousal == null) return null;
+
+    return {
+      clip_id: String(record.clip_id),
+      annotator_id: annotatorId,
+      emotions: special ? [] : [primary].concat(secondary ? [secondary] : []),
+      primary_emotion: primary,
+      secondary_emotion: secondary || null,
+      special: special,
+      other_text: special === "Other" ? otherText : null,
+      secondary_other_text: secondary === "Other" ? secondaryOtherText : null,
+      cannot_judge_reason: special === "CannotJudge" ? cannotReason : null,
+      intensity: intensity,
+      valence: valence,
+      arousal: arousal,
+      confidence: confidence,
+      submitted_at: record.submitted_at || new Date().toISOString()
+    };
+  }
+
+  async function loadRemoteRecords(){
+    var legacyPayload = legacyRecords.map(toRemoteRecord).filter(Boolean).map(function(record){
+      return Object.assign({ user_id: currentUserId }, record);
+    });
+    if(legacyPayload.length){
+      var migration = await supabaseClient.from(ANNOTATION_TABLE).upsert(legacyPayload, {
+        onConflict: "user_id,annotator_id,clip_id",
+        ignoreDuplicates: true
+      });
+      if(migration.error) throw migration.error;
+    }
+
+    var result = await supabaseClient
+      .from(ANNOTATION_TABLE)
+      .select("clip_id,annotator_id,emotions,primary_emotion,secondary_emotion,special,other_text,secondary_other_text,cannot_judge_reason,intensity,valence,arousal,confidence,submitted_at")
+      .order("submitted_at", { ascending: true });
+    if(result.error) throw result.error;
+
+    var remoteRecords = result.data || [];
+    var remoteKeys = {};
+    remoteRecords.forEach(function(record){ remoteKeys[recordKey(record)] = true; });
+    legacyRecords = legacyRecords.filter(function(record){ return !remoteKeys[recordKey(record)]; });
+    store.records = remoteRecords.concat(legacyRecords);
+    saveStore();
+  }
+
+  function connectionErrorMessage(error){
+    var message = error && error.message ? error.message : String(error || "未知错误");
+    if(/anonymous.*(disabled|not enabled)|anonymous sign-in.*disabled/i.test(message)){
+      return "匿名登录未启用：请在 Supabase Authentication → Sign In / Providers 开启 Anonymous Sign-Ins。";
+    }
+    return "Supabase 连接失败：" + message;
+  }
+
+  async function initializeBackend(){
+    setConnectionStatus("正在连接 Supabase…", "");
+    try{
+      var sessionResult = await supabaseClient.auth.getSession();
+      if(sessionResult.error) throw sessionResult.error;
+      var user = sessionResult.data.session && sessionResult.data.session.user;
+      if(user && !user.is_anonymous) throw new Error("此页面需要匿名登录会话，请在此页面刷新后重试。");
+      if(!user){
+        var signInResult = await supabaseClient.auth.signInAnonymously();
+        if(signInResult.error) throw signInResult.error;
+        user = signInResult.data.user;
+      }
+      if(!user || !user.is_anonymous) throw new Error("Supabase 未返回匿名登录会话。");
+      currentUserId = user.id;
+      await loadRemoteRecords();
+      databaseReady = true;
+      updateProgress();
+      loadClip(state.clipIndex);
+      setConnectionStatus(
+        legacyRecords.length ? "已连接；有 " + legacyRecords.length + " 条旧记录仍保存在本机" : "Supabase 已连接 · 标注实时同步",
+        legacyRecords.length ? "" : "ready"
+      );
+    }catch(error){
+      databaseReady = false;
+      store.records = legacyRecords.slice();
+      loadClip(state.clipIndex);
+      setConnectionStatus(connectionErrorMessage(error), "error");
+    }
+  }
 
   function toast(msg){
     toastEl.textContent = msg;
@@ -773,7 +924,12 @@
     return null;
   }
 
-  function submit(){
+  async function submit(){
+    if(!databaseReady){
+      showError("Supabase 尚未连接，当前标注还不能提交。请检查顶部连接状态。");
+      return;
+    }
+    if(isSaving) return;
     var err = validate();
     if(err){ showError(err); return; }
     $("formError").classList.remove("show");
@@ -799,26 +955,49 @@
       confidence: state.confidence,
       submitted_at: new Date().toISOString()
     };
-    // 同一标注员同一片段重复提交 = 更新
-    var existing = findRecord(clip.id, record.annotator_id);
-    if(existing){
-      var idx = store.records.indexOf(existing);
-      store.records[idx] = record;
-      toast("已更新 " + clip.id + " 的标注");
-    }else{
-      store.records.push(record);
-      toast("已保存 " + clip.id + " 的标注");
+    var wasExisting = Boolean(findRecord(clip.id, record.annotator_id));
+    isSaving = true;
+    $("submitBtn").disabled = true;
+    $("prevBtn").disabled = true;
+    $("nextBtn").disabled = true;
+    setConnectionStatus("正在提交标注…", "");
+    try{
+      var response = await supabaseClient.from(ANNOTATION_TABLE).upsert(
+        Object.assign({ user_id: currentUserId }, record),
+        { onConflict: "user_id,annotator_id,clip_id" }
+      );
+      if(response.error) throw response.error;
+
+      var existing = findRecord(clip.id, record.annotator_id);
+      if(existing){
+        store.records[store.records.indexOf(existing)] = record;
+      }else{
+        store.records.push(record);
+      }
+      legacyRecords = legacyRecords.filter(function(localRecord){
+        return recordKey(localRecord) !== recordKey(record);
+      });
+      saveStore();
+      setConnectionStatus("Supabase 已连接 · 标注实时同步", "ready");
+      toast((wasExisting ? "已更新 " : "已保存 ") + clip.id + " 的标注");
+
+      var next = -1;
+      for(var k = 1; k <= CLIPS.length; k++){
+        var cand = CLIPS[(state.clipIndex + k) % CLIPS.length];
+        if(!findRecord(cand.id, record.annotator_id)){ next = (state.clipIndex + k) % CLIPS.length; break; }
+      }
+      if(next === -1) next = (state.clipIndex + 1) % CLIPS.length;
+      loadClip(next);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }catch(error){
+      showError("Supabase 保存失败：" + (error && error.message ? error.message : String(error)));
+      setConnectionStatus("同步失败，请检查网络后重试", "error");
+    }finally{
+      isSaving = false;
+      $("submitBtn").disabled = false;
+      $("prevBtn").disabled = false;
+      $("nextBtn").disabled = false;
     }
-    saveStore();
-    // 下一条未标的，没有就顺延一条
-    var next = -1;
-    for(var k = 1; k <= CLIPS.length; k++){
-      var cand = CLIPS[(state.clipIndex + k) % CLIPS.length];
-      if(!findRecord(cand.id, record.annotator_id)){ next = (state.clipIndex + k) % CLIPS.length; break; }
-    }
-    if(next === -1) next = (state.clipIndex + 1) % CLIPS.length;
-    loadClip(next);
-    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   /* ---------- 导出 ---------- */
@@ -876,6 +1055,7 @@
   buildChips();
   if(store.annotatorId) $("annotatorId").value = store.annotatorId;
   loadClip(0);
+  initializeBackend();
 })();
 </script>
 </body>
