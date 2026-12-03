@@ -177,6 +177,8 @@
   .chip.special.selected .en{color:var(--muted)}
 
   .seg-row{display:flex;flex-wrap:wrap;gap:6px}
+  .seg-row.scale-nine{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+  .seg-row.scale-nine .seg{min-width:0;width:100%;padding:4px 1px}
   .seg{
     border:1.5px solid var(--line-strong);background:var(--chip-bg);border-radius:9px;
     min-width:44px;min-height:42px;padding:6px 10px;cursor:pointer;font-weight:700;font-size:15px;
@@ -259,8 +261,9 @@
         <h3>主要情绪与第二情绪</h3>
         <ul>
           <li>先选择<b>主要情绪</b>。第二情绪指第二可能的疑似情绪；没有明确的第二种情绪时，请选择「没有第二情绪」。</li>
-          <li><b>Neutral、Other、无法判断只能作为主要情绪</b>；选择其中之一时，第二情绪自动记为无。</li>
-          <li><b>Neutral、Other、无法判断与 7 类 Ekman 情绪互斥</b>。Other 和无法判断需要补充说明。</li>
+          <li>第二情绪选择 Other 时，请补充说明具体情绪。</li>
+          <li><b>Neutral、作为主情绪的 Other、无法判断只能作为主要情绪</b>；选择其中之一时，第二情绪自动记为无。</li>
+          <li>这些特殊主情绪与 7 类 Ekman 情绪互斥；主情绪或第二情绪选择 Other 时要说明具体情绪，无法判断时要说明原因。</li>
         </ul>
       </div>
       <div>
@@ -274,16 +277,23 @@
       <div>
         <h3>整体情绪强度锚定（主情绪 + 第二情绪，1–5）</h3>
         <table class="anchor-table">
-          <tr><th>1</th><td>微弱可辨 — 刚能看出来</td><th>4</th><td>强烈</td></tr>
-          <tr><th>2</th><td>轻微</td><th>5</th><td>极强烈</td></tr>
-          <tr><th>3</th><td>明显 — 不用细看就能认出</td><td colspan="2">Neutral 与无法判断不填强度</td></tr>
+          <tr><th>1</th><td>极微弱（几乎察觉不到）</td><th>4</th><td>强</td></tr>
+          <tr><th>2</th><td>弱</td><th>5</th><td>极强</td></tr>
+          <tr><th>3</th><td>中等（清楚可辨但不强烈）</td><td colspan="2">Neutral 或无法判断时不填</td></tr>
         </table>
       </div>
       <div>
-        <h3>效价锚定（−5 至 +5）</h3>
+        <h3>效价 Valence（1–9）</h3>
         <ul>
-          <li><b>效价 Valence</b>：−5 极不愉悦，0 是中性，+5 极愉悦。评价这个人此刻感觉有多糟或多好。</li>
-          <li>Neutral 与无法判断不填效价；Other 按你写明的情绪来评。</li>
+          <li>1 极不愉悦（痛苦、暴怒、绝望），3 不愉悦（烦躁、不满、低落），5 中性（无明显正负倾向），7 愉悦（轻松、满意、开心），9 极愉悦（狂喜、极度开心）；其余分值表示中间程度。</li>
+          <li>主情绪为 Neutral 时，效价选 5。无法判断时不填；Other 按补充说明的情绪来评。</li>
+        </ul>
+      </div>
+      <div>
+        <h3>唤醒度 Arousal（1–9）</h3>
+        <ul>
+          <li>1 极平静（放松、困倦、慵懒），3 偏低（安静、平和），5 中等（有反应但不激动），7 偏高（有精神、被唤起），9 极激活（高度亢奋、紧张、激动）；其余分值表示中间程度。</li>
+          <li>唤醒度与愉悦与否无关；悲伤、沮丧可能强度很大，但唤醒度偏低。无法判断时不填；Other 按补充说明的情绪来评。</li>
         </ul>
       </div>
     </div>
@@ -323,8 +333,8 @@
             <input class="text-input" id="cannotText" type="text" placeholder="如：脸被手遮挡大半，看不清表情" autocomplete="off" />
           </div>
           <div class="confidence-inline">
-            <h4 class="sub-question">主情绪判断的置信度 <span class="req">*</span></h4>
-            <p class="hint">你对自己对主情绪判断的确信程度是多少？</p>
+            <h4 class="sub-question">主情绪判断的确信度 <span class="req">*</span></h4>
+            <p class="hint">你对主情绪判断有多确信？</p>
             <div class="seg-row" id="confidenceRow" role="radiogroup" aria-label="对主情绪判断的确信程度"></div>
           </div>
         </div>
@@ -334,22 +344,38 @@
           <p class="hint">请选择第二可能的疑似情绪；没有明确的第二种情绪时，请选择「没有第二情绪」。</p>
           <p class="zone-note" id="secondaryNote"></p>
           <div class="chip-row" id="secondaryRow" role="group" aria-label="第二情绪"></div>
+          <div class="cond" id="secondaryOtherBox">
+            <label for="secondaryOtherText">Other 第二情绪是什么？用一句话写明 <span class="req">*</span></label>
+            <input class="text-input" id="secondaryOtherText" type="text" placeholder="如：有点尴尬的笑" autocomplete="off" />
+          </div>
         </div>
 
         <div class="form-section" id="intensityZone">
           <h3><span class="no">3</span>整体情绪强度 <span class="req">*</span></h3>
-          <p class="hint">评价主情绪与第二情绪合在一起的总体强度（1 = 微弱可辨，5 = 极强烈）。</p>
+          <p class="hint">参考 RAVDESS，请判断片段中情绪的整体强弱。主情绪与第二情绪合在一起评。</p>
           <p class="zone-note" id="intensityNote">已选 Neutral / 无法判断，本项不填。</p>
           <div class="seg-row" id="intensityRow" role="radiogroup" aria-label="主情绪与第二情绪的整体强度"></div>
         </div>
 
         <div class="form-section" id="valenceZone">
           <h3><span class="no">4</span>情绪效价 <span class="req">*</span></h3>
-          <p class="zone-note" id="valenceNote">已选 Neutral / 无法判断，本项不填。</p>
+          <p class="zone-note" id="valenceNote">无法判断时，本项不填。</p>
           <div id="valenceBody">
-            <div class="scale-row"><b>效价 Valence</b><span class="val" id="valenceVal">未选</span></div>
-            <div class="seg-row" id="valenceRow" role="radiogroup" aria-label="情绪效价，负五到正五"></div>
-            <div class="valence-scale"><span>−5 极不愉悦</span><span>0 中性</span><span>+5 极愉悦</span></div>
+            <p class="hint">参考 DEAP，请判断画面这个人此刻有多不愉悦、或多愉悦？</p>
+            <div class="scale-row"><b>效价 Valence（1–9）</b><span class="val" id="valenceVal">未选</span></div>
+            <div class="seg-row scale-nine" id="valenceRow" role="radiogroup" aria-label="情绪效价，1 到 9"></div>
+            <div class="valence-scale"><span>1 极不愉悦</span><span>3 不愉悦</span><span>5 中性</span><span>7 愉悦</span><span>9 极愉悦</span></div>
+          </div>
+        </div>
+
+        <div class="form-section" id="arousalZone">
+          <h3><span class="no">5</span>唤醒度 <span class="req">*</span></h3>
+          <p class="zone-note" id="arousalNote">无法判断时，本项不填。</p>
+          <div id="arousalBody">
+            <p class="hint">参考 DEAP，请判断画面主人公此刻的激活、兴奋水平。唤醒度与愉悦与否无关。</p>
+            <div class="scale-row"><b>唤醒度 Arousal（1–9）</b><span class="val" id="arousalVal">未选</span></div>
+            <div class="seg-row scale-nine" id="arousalRow" role="radiogroup" aria-label="唤醒度，1 到 9"></div>
+            <div class="valence-scale"><span>1 极平静</span><span>3 偏低</span><span>5 中等</span><span>7 偏高</span><span>9 极激活</span></div>
           </div>
         </div>
 
@@ -407,7 +433,7 @@
   ];
   var SPECIAL_KEYS = SPECIALS.map(function(s){ return s.key; });
   var NO_SECONDARY = "__none__";
-  var INTENSITY_LABELS = ["", "微弱可辨", "轻微", "明显", "强烈", "极强烈"];
+  var INTENSITY_LABELS = ["", "极微弱", "弱", "中等", "强", "极强"];
   var CONFIDENCE = [
     { key: "high", zh: "高" }, { key: "medium", zh: "中" }, { key: "low", zh: "低" }
   ];
@@ -420,6 +446,7 @@
     secondaryEmotion: null, // Ekman key, __none__, or null while unanswered
     intensity: null,
     valence: null,
+    arousal: null,
     confidence: null,
   };
 
@@ -499,17 +526,18 @@
         ir.appendChild(b);
       })(i);
     }
-    buildValenceRow($("valenceRow"));
+    buildRatingScaleRow($("valenceRow"), "valence");
+    buildRatingScaleRow($("arousalRow"), "arousal");
     buildSegRow($("confidenceRow"), CONFIDENCE, "confidence");
   }
-  function buildValenceRow(container){
-    for(var i = -5; i <= 5; i++){
+  function buildRatingScaleRow(container, field){
+    for(var i = 1; i <= 9; i++){
       (function(n){
         var b = document.createElement("button");
         b.type = "button"; b.className = "seg valence"; b.dataset.val = n;
-        b.textContent = n > 0 ? "+" + n : String(n);
+        b.textContent = String(n);
         b.setAttribute("role","radio");
-        b.addEventListener("click", function(){ state.valence = n; renderForm(); });
+        b.addEventListener("click", function(){ state[field] = n; renderForm(); });
         container.appendChild(b);
       })(i);
     }
@@ -535,6 +563,7 @@
     state.confidence = null;
     state.intensity = null;
     state.valence = null;
+    state.arousal = null;
     if(!next){
       state.secondaryEmotion = null;
     }else if(isSpecialEmotion(next)){
@@ -554,14 +583,19 @@
     if(state.secondaryEmotion !== next){
       state.intensity = null;
       state.valence = null;
+      state.arousal = null;
     }
     state.secondaryEmotion = next;
     renderForm();
   }
 
-  function emotionNeedsScales(){
-    // Neutral 与无法判断不填整体强度与效价；Other 与 Ekman 要填
-    return !(state.primaryEmotion === "Neutral" || state.primaryEmotion === "CannotJudge");
+  function emotionNeedsIntensity(){
+    // Neutral 与无法判断不填整体强度；Other 与 Ekman 要填。
+    return Boolean(state.primaryEmotion && state.primaryEmotion !== "Neutral" && state.primaryEmotion !== "CannotJudge");
+  }
+  function emotionNeedsValenceAndArousal(){
+    // 效价与唤醒度在 Neutral 时仍需评分（Neutral 效价通常为 5）；无法判断时不填。
+    return Boolean(state.primaryEmotion && state.primaryEmotion !== "CannotJudge");
   }
 
   /* ---------- 渲染表单 ---------- */
@@ -582,6 +616,9 @@
       kids[i].setAttribute("aria-checked", on ? "true" : "false");
     }
   }
+  function disableSegs(container, disabled){
+    for(var i = 0; i < container.children.length; i++) container.children[i].disabled = disabled;
+  }
   function renderForm(){
     markChips($("primaryRow"), state.primaryEmotion);
     markChips($("specialRow"), state.primaryEmotion);
@@ -601,24 +638,36 @@
     secondaryNote.classList.toggle("show", secondaryLocked);
     $("otherBox").classList.toggle("show", state.primaryEmotion === "Other");
     $("cannotBox").classList.toggle("show", state.primaryEmotion === "CannotJudge");
+    $("secondaryOtherBox").classList.toggle("show", state.secondaryEmotion === "Other");
 
-    var need = emotionNeedsScales();
-    $("intensityZone").classList.toggle("disabled-zone", !need);
-    $("valenceBody").classList.toggle("disabled-zone", !need);
-    $("intensityNote").classList.toggle("show", !need);
-    $("valenceNote").classList.toggle("show", !need);
+    var needIntensity = emotionNeedsIntensity();
+    var needValenceAndArousal = emotionNeedsValenceAndArousal();
+    var noPrimary = !state.primaryEmotion;
+    $("intensityZone").classList.toggle("disabled-zone", !needIntensity);
+    $("valenceBody").classList.toggle("disabled-zone", !needValenceAndArousal);
+    $("arousalBody").classList.toggle("disabled-zone", !needValenceAndArousal);
+    disableSegs($("intensityRow"), !needIntensity);
+    disableSegs($("valenceRow"), !needValenceAndArousal);
+    disableSegs($("arousalRow"), !needValenceAndArousal);
+    $("intensityNote").textContent = noPrimary ? "请先选择主要情绪。" : "已选 Neutral / 无法判断，本项不填。";
+    $("valenceNote").textContent = noPrimary ? "请先选择主要情绪。" : "无法判断时，本项不填。";
+    $("arousalNote").textContent = noPrimary ? "请先选择主要情绪。" : "无法判断时，本项不填。";
+    $("intensityNote").classList.toggle("show", !needIntensity);
+    $("valenceNote").classList.toggle("show", !needValenceAndArousal);
+    $("arousalNote").classList.toggle("show", !needValenceAndArousal);
 
     markSeg($("intensityRow"), state.intensity);
     markSeg($("valenceRow"), state.valence);
+    markSeg($("arousalRow"), state.arousal);
     markSeg($("confidenceRow"), state.confidence);
-    $("valenceVal").textContent = state.valence === null ? "未选" :
-      (state.valence > 0 ? "+" + state.valence : String(state.valence));
+    $("valenceVal").textContent = state.valence === null ? "未选" : String(state.valence);
+    $("arousalVal").textContent = state.arousal === null ? "未选" : String(state.arousal);
   }
 
   function resetForm(){
     state.primaryEmotion = null; state.secondaryEmotion = null;
-    state.intensity = null; state.valence = null; state.confidence = null;
-    $("otherText").value = ""; $("cannotText").value = "";
+    state.intensity = null; state.valence = null; state.arousal = null; state.confidence = null;
+    $("otherText").value = ""; $("secondaryOtherText").value = ""; $("cannotText").value = "";
     $("formError").classList.remove("show");
     renderForm();
   }
@@ -651,12 +700,21 @@
       state.secondaryEmotion = null;
     }
     state.intensity = r.intensity != null ? r.intensity : null;
-    state.valence = r.valence != null ?
-      (r.arousal != null ? Number(r.valence) - 5 : r.valence) : null;
+    state.valence = r.valence != null ? restoreValence(r) : null;
+    state.arousal = r.arousal != null && isFinite(Number(r.arousal)) ? Number(r.arousal) : null;
     state.confidence = r.confidence || null;
     $("otherText").value = r.other_text || "";
+    $("secondaryOtherText").value = r.secondary_other_text || "";
     $("cannotText").value = r.cannot_judge_reason || "";
     renderForm();
+  }
+
+  function restoreValence(record){
+    var value = Number(record.valence);
+    if(!isFinite(value)) return null;
+    // Older records with arousal used a 1–9 valence scale; records without it used −5 to +5.
+    if(record.arousal != null) return value;
+    return Math.max(1, Math.min(9, Math.round((value + 5) * 0.8 + 1)));
   }
 
   function loadClip(index){
@@ -698,9 +756,11 @@
     if(state.primaryEmotion === "CannotJudge" && !$("cannotText").value.trim()) return "选了「无法判断」，请写明原因（遮挡、太短、表情不清等）。";
     if(!state.confidence) return "请先评价你对主情绪判断的确信程度。";
     if(!state.secondaryEmotion) return "第 2 项「第二情绪」还没选；没有第二种情绪时请选择「没有第二情绪」。";
-    if(emotionNeedsScales()){
-      if(!state.intensity) return "第 3 项「整体情绪强度」还没选（1–5）。";
-      if(state.valence === null) return "第 4 项「情绪效价」还没选（−5 至 +5）。";
+    if(state.secondaryEmotion === "Other" && !$("secondaryOtherText").value.trim()) return "第二情绪选了 Other，请用一句话写明是什么情绪。";
+    if(emotionNeedsIntensity() && !state.intensity) return "第 3 项「整体情绪强度」还没选（1–5）。";
+    if(emotionNeedsValenceAndArousal()){
+      if(state.valence === null) return "第 4 项「情绪效价」还没选（1–9）。";
+      if(state.arousal === null) return "第 5 项「唤醒度」还没选（1–9）。";
     }
     return null;
   }
@@ -710,7 +770,8 @@
     if(err){ showError(err); return; }
     $("formError").classList.remove("show");
     var clip = CLIPS[state.clipIndex];
-    var need = emotionNeedsScales();
+    var needIntensity = emotionNeedsIntensity();
+    var needValenceAndArousal = emotionNeedsValenceAndArousal();
     var special = isSpecialEmotion(state.primaryEmotion) ? state.primaryEmotion : null;
     var secondary = state.secondaryEmotion === NO_SECONDARY ? null : state.secondaryEmotion;
     var emotions = special ? [] : [state.primaryEmotion].concat(secondary ? [secondary] : []);
@@ -722,9 +783,11 @@
       secondary_emotion: secondary,
       special: special,
       other_text: state.primaryEmotion === "Other" ? $("otherText").value.trim() : null,
+      secondary_other_text: state.secondaryEmotion === "Other" ? $("secondaryOtherText").value.trim() : null,
       cannot_judge_reason: state.primaryEmotion === "CannotJudge" ? $("cannotText").value.trim() : null,
-      intensity: need ? state.intensity : null,
-      valence: need ? state.valence : null,
+      intensity: needIntensity ? state.intensity : null,
+      valence: needValenceAndArousal ? state.valence : null,
+      arousal: needValenceAndArousal ? state.arousal : null,
       confidence: state.confidence,
       submitted_at: new Date().toISOString()
     };
@@ -779,7 +842,7 @@
   }
   function exportCSV(){
     if(!store.records.length){ toast("还没有记录可导出"); return; }
-    var cols = ["clip_id","annotator_id","emotions","primary_emotion","secondary_emotion","special","other_text","cannot_judge_reason","intensity","valence","confidence","submitted_at"];
+    var cols = ["clip_id","annotator_id","emotions","primary_emotion","secondary_emotion","special","other_text","secondary_other_text","cannot_judge_reason","intensity","valence","arousal","confidence","submitted_at"];
     var lines = [cols.join(",")];
     store.records.forEach(function(r){
       lines.push(cols.map(function(c){ return csvCell(r[c]); }).join(","));
@@ -809,3 +872,4 @@
 </script>
 </body>
 </html>
+
