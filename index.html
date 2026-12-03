@@ -1163,15 +1163,15 @@
   }
 
   /* ---------- 事件 ---------- */
-  $("prevBtn").addEventListener("click", function(){ saveResumeState(); loadClip(state.clipIndex - 1); });
-  $("nextBtn").addEventListener("click", function(){ saveResumeState(); loadClip(state.clipIndex + 1); });
+  $("prevBtn").addEventListener("click", function(){ saveResumeState(undefined, true); loadClip(state.clipIndex - 1); });
+  $("nextBtn").addEventListener("click", function(){ saveResumeState(undefined, true); loadClip(state.clipIndex + 1); });
   $("annoForm").addEventListener("submit", function(ev){ ev.preventDefault(); submit(); });
   $("exportJson").addEventListener("click", exportJSON);
   $("exportCsv").addEventListener("click", exportCSV);
   $("annotatorId").addEventListener("input", function(){
     var previousAnnotatorId = store.annotatorId || "";
     var nextAnnotatorId = currentAnnotator();
-    if(previousAnnotatorId !== nextAnnotatorId) saveResumeState(previousAnnotatorId);
+    if(previousAnnotatorId !== nextAnnotatorId) saveResumeState(previousAnnotatorId, true);
     store.annotatorId = nextAnnotatorId;
     saveStore();
     loadClip(getSavedClipIndex(nextAnnotatorId, state.clipIndex));
@@ -1179,9 +1179,9 @@
   ["otherText","secondaryOtherText","cannotText"].forEach(function(id){
     $(id).addEventListener("input", function(){ formDirty = true; saveResumeState(); });
   });
-  window.addEventListener("pagehide", function(){ saveResumeState(); });
+  window.addEventListener("pagehide", function(){ saveResumeState(undefined, true); });
   document.addEventListener("visibilitychange", function(){
-    if(document.visibilityState === "hidden") saveResumeState();
+    if(document.visibilityState === "hidden") saveResumeState(undefined, true);
   });
 
   /* ---------- 初始化 ---------- */
