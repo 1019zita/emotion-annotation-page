@@ -86,6 +86,7 @@
   .progress-box{flex:1 1 220px;min-width:200px}
   .progress-text{font-size:13.5px;font-weight:700;margin-bottom:6px}
   .progress-text span{color:var(--accent)}
+  .progress-text .resume-hint{color:var(--muted);font-size:11.5px;font-weight:400}
   .progress-track{height:9px;border-radius:99px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}
   .progress-fill{height:100%;background:var(--accent);border-radius:99px;transition:width .35s ease;width:0%}
   .toolbar-actions{display:flex;gap:8px;flex-wrap:wrap}
@@ -251,7 +252,7 @@
       <input id="annotatorId" type="text" placeholder="如 A03（心理学学生编号）" autocomplete="off" />
     </div>
     <div class="progress-box">
-      <div class="progress-text">本批进度：已标注 <span id="progDone">0</span> / <span id="progTotal">3</span> 条</div>
+      <div class="progress-text">本批进度：已标注 <span id="progDone">0</span> / <span id="progTotal">3</span> 条 <span class="resume-hint">· 同一浏览器可续标</span></div>
       <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
     </div>
     <div class="toolbar-actions">
@@ -476,24 +477,105 @@
   var currentUserId = null;
   var databaseReady = false;
   var isSaving = false;
+  var formDirty = false;
 
   function loadStore(){
     try{
       var raw = localStorage.getItem(LS_KEY);
       if(raw){
         var p = JSON.parse(raw);
-        if(p && Array.isArray(p.records)) return { annotatorId: p.annotatorId || "", records: p.records };
+        if(p && Array.isArray(p.records)) return {
+          annotatorId: p.annotatorId || "",
+          records: p.records,
+          resumeData: p.resumeData && typeof p.resumeData === "object" && p.resumeData.byAnnotator
+            ? p.resumeData
+            : { byAnnotator: {} }
+        };
       }
     }catch(e){}
-    return { annotatorId: "", records: [] };
+    return { annotatorId: "", records: [], resumeData: { byAnnotator: {} } };
   }
   function saveStore(){
     try{
       localStorage.setItem(LS_KEY, JSON.stringify({
         annotatorId: store.annotatorId,
-        records: legacyRecords
+        records: legacyRecords,
+        resumeData: store.resumeData
       }));
     }catch(e){}
+  }
+
+  function resumeKey(annotatorId){
+    var id = String(annotatorId || "").trim();
+    return id || "__unassigned_annotator__";
+  }
+
+  function getResumeEntry(annotatorId, create){
+    if(!store.resumeData || typeof store.resumeData !== "object") store.resumeData = { byAnnotator: {} };
+    if(!store.resumeData.byAnnotator || typeof store.resumeData.byAnnotator !== "object") store.resumeData.byAnnotator = {};
+    var key = resumeKey(annotatorId);
+    var entry = store.resumeData.byAnnotator[key];
+    if(!entry && create){
+      entry = { clipIndex: 0, clipId: null, drafts: {} };
+      store.resumeData.byAnnotator[key] = entry;
+    }
+    if(entry && (!entry.drafts || typeof entry.drafts !== "object")) entry.drafts = {};
+    return entry || null;
+  }
+
+  function getSavedClipIndex(annotatorId, fallback){
+    var entry = getResumeEntry(annotatorId, false);
+    if(!entry) return fallback;
+    if(entry.clipId){
+      for(var i = 0; i < CLIPS.length; i++){
+        if(CLIPS[i].id === entry.clipId) return i;
+      }
+    }
+    var index = Number(entry.clipIndex);
+    return Number.isInteger(index) && index >= 0 && index < CLIPS.length ? index : fallback;
+  }
+
+  function captureFormDraft(){
+    return {
+      primaryEmotion: state.primaryEmotion,
+      secondaryEmotion: state.secondaryEmotion,
+      intensity: state.intensity,
+      valence: state.valence,
+      arousal: state.arousal,
+      confidence: state.confidence,
+      otherText: $("otherText").value,
+      secondaryOtherText: $("secondaryOtherText").value,
+      cannotText: $("cannotText").value
+    };
+  }
+
+  function saveResumeState(annotatorId, preserveDraftTimestamp){
+    var aid = annotatorId === undefined ? currentAnnotator() : String(annotatorId || "").trim();
+    var clip = CLIPS[state.clipIndex];
+    if(!clip) return;
+    var entry = getResumeEntry(aid, true);
+    var previousDraft = entry.drafts[clip.id];
+    entry.clipIndex = state.clipIndex;
+    entry.clipId = clip.id;
+    entry.savedAt = new Date().toISOString();
+    if(!formDirty){
+      delete entry.drafts[clip.id];
+    }else{
+      var draft = captureFormDraft();
+      draft.savedAt = preserveDraftTimestamp && previousDraft && previousDraft.savedAt
+        ? previousDraft.savedAt
+        : entry.savedAt;
+      entry.drafts[clip.id] = draft;
+    }
+    saveStore();
+  }
+
+  function clearSavedDraft(annotatorId, clipId){
+    var entry = getResumeEntry(annotatorId, false);
+    if(entry && entry.drafts[clipId]){
+      delete entry.drafts[clipId];
+      saveStore();
+    }
   }
 
   function setConnectionStatus(message, kind){
@@ -688,7 +770,7 @@
         b.type = "button"; b.className = "seg"; b.dataset.val = n;
         b.innerHTML = n + "<small>" + INTENSITY_LABELS[n] + "</small>";
         b.setAttribute("role","radio");
-        b.addEventListener("click", function(){ state.intensity = n; renderForm(); });
+        b.addEventListener("click", function(){ state.intensity = n; formDirty = true; renderForm(); saveResumeState(); });
         ir.appendChild(b);
       })(i);
     }
@@ -703,7 +785,7 @@
         b.type = "button"; b.className = "seg valence"; b.dataset.val = n;
         b.textContent = String(n);
         b.setAttribute("role","radio");
-        b.addEventListener("click", function(){ state[field] = n; renderForm(); });
+        b.addEventListener("click", function(){ state[field] = n; formDirty = true; renderForm(); saveResumeState(); });
         container.appendChild(b);
       })(i);
     }
@@ -713,7 +795,7 @@
       var b = document.createElement("button");
       b.type = "button"; b.className = "seg"; b.dataset.val = o.key; b.textContent = o.zh;
       b.setAttribute("role","radio");
-      b.addEventListener("click", function(){ state[field] = o.key; renderForm(); });
+      b.addEventListener("click", function(){ state[field] = o.key; formDirty = true; renderForm(); saveResumeState(); });
       container.appendChild(b);
     });
   }
@@ -726,6 +808,7 @@
     var previous = state.primaryEmotion;
     var next = previous === key ? null : key;
     state.primaryEmotion = next;
+    formDirty = true;
     state.confidence = null;
     state.intensity = null;
     state.valence = null;
@@ -738,6 +821,7 @@
       state.secondaryEmotion = null;
     }
     renderForm();
+    saveResumeState();
   }
   function toggleSecondary(key){
     if(!state.primaryEmotion || isSpecialEmotion(state.primaryEmotion)) return;
@@ -752,7 +836,9 @@
       state.arousal = null;
     }
     state.secondaryEmotion = next;
+    formDirty = true;
     renderForm();
+    saveResumeState();
   }
 
   function emotionNeedsIntensity(){
@@ -835,6 +921,7 @@
     state.intensity = null; state.valence = null; state.arousal = null; state.confidence = null;
     $("otherText").value = ""; $("secondaryOtherText").value = ""; $("cannotText").value = "";
     $("formError").classList.remove("show");
+    formDirty = false;
     renderForm();
   }
 
@@ -875,6 +962,22 @@
     renderForm();
   }
 
+  function fillFromDraft(draft){
+    resetForm();
+    if(!draft) return;
+    formDirty = true;
+    state.primaryEmotion = draft.primaryEmotion || null;
+    state.secondaryEmotion = draft.secondaryEmotion || null;
+    state.intensity = draft.intensity == null ? null : Number(draft.intensity);
+    state.valence = draft.valence == null ? null : Number(draft.valence);
+    state.arousal = draft.arousal == null ? null : Number(draft.arousal);
+    state.confidence = draft.confidence || null;
+    $("otherText").value = typeof draft.otherText === "string" ? draft.otherText : "";
+    $("secondaryOtherText").value = typeof draft.secondaryOtherText === "string" ? draft.secondaryOtherText : "";
+    $("cannotText").value = typeof draft.cannotText === "string" ? draft.cannotText : "";
+    renderForm();
+  }
+
   function restoreValence(record){
     var value = Number(record.valence);
     if(!isFinite(value)) return null;
@@ -890,8 +993,20 @@
     player.load();
     $("infoId").textContent = clip.id;
     $("infoSource").textContent = clip.source;
-    fillFromRecord(findRecord(clip.id, currentAnnotator()));
+    var record = findRecord(clip.id, currentAnnotator());
+    var entry = getResumeEntry(currentAnnotator(), false);
+    var draft = entry && entry.drafts[clip.id];
+    var recordTime = record && record.submitted_at ? new Date(record.submitted_at).getTime() : 0;
+    var draftTime = draft && draft.savedAt ? new Date(draft.savedAt).getTime() : 0;
+    var restoredDraft = false;
+    if(record && (!draft || !draftTime || draftTime < recordTime)){
+      fillFromRecord(record);
+    }else{
+      if(draft){ fillFromDraft(draft); restoredDraft = true; }
+      else resetForm();
+    }
     updateProgress();
+    saveResumeState(undefined, restoredDraft);
   }
 
   /* ---------- 进度 ---------- */
@@ -984,7 +1099,9 @@
       legacyRecords = legacyRecords.filter(function(localRecord){
         return recordKey(localRecord) !== recordKey(record);
       });
+      clearSavedDraft(record.annotator_id, record.clip_id);
       saveStore();
+      formDirty = false;
       setConnectionStatus("Supabase 已连接 · 标注实时同步", "ready");
       toast((wasExisting ? "已更新 " : "已保存 ") + clip.id + " 的标注");
 
@@ -1046,22 +1163,31 @@
   }
 
   /* ---------- 事件 ---------- */
-  $("prevBtn").addEventListener("click", function(){ loadClip(state.clipIndex - 1); });
-  $("nextBtn").addEventListener("click", function(){ loadClip(state.clipIndex + 1); });
+  $("prevBtn").addEventListener("click", function(){ saveResumeState(); loadClip(state.clipIndex - 1); });
+  $("nextBtn").addEventListener("click", function(){ saveResumeState(); loadClip(state.clipIndex + 1); });
   $("annoForm").addEventListener("submit", function(ev){ ev.preventDefault(); submit(); });
   $("exportJson").addEventListener("click", exportJSON);
   $("exportCsv").addEventListener("click", exportCSV);
   $("annotatorId").addEventListener("input", function(){
-    store.annotatorId = currentAnnotator();
+    var previousAnnotatorId = store.annotatorId || "";
+    var nextAnnotatorId = currentAnnotator();
+    if(previousAnnotatorId !== nextAnnotatorId) saveResumeState(previousAnnotatorId);
+    store.annotatorId = nextAnnotatorId;
     saveStore();
-    fillFromRecord(findRecord(CLIPS[state.clipIndex].id, currentAnnotator()));
-    updateProgress();
+    loadClip(getSavedClipIndex(nextAnnotatorId, state.clipIndex));
+  });
+  ["otherText","secondaryOtherText","cannotText"].forEach(function(id){
+    $(id).addEventListener("input", function(){ formDirty = true; saveResumeState(); });
+  });
+  window.addEventListener("pagehide", function(){ saveResumeState(); });
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "hidden") saveResumeState();
   });
 
   /* ---------- 初始化 ---------- */
   buildChips();
   if(store.annotatorId) $("annotatorId").value = store.annotatorId;
-  loadClip(0);
+  loadClip(getSavedClipIndex(store.annotatorId, 0));
   initializeBackend();
 })();
 </script>
