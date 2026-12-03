@@ -252,7 +252,7 @@
       <input id="annotatorId" type="text" placeholder="如 A03（心理学学生编号）" autocomplete="off" />
     </div>
     <div class="progress-box">
-      <div class="progress-text">本批进度：已标注 <span id="progDone">0</span> / <span id="progTotal">3</span> 条 <span class="resume-hint">· 同一浏览器可续标</span></div>
+      <div class="progress-text">本批进度：已标注 <span id="progDone">0</span> / <span id="progTotal">555</span> 条 <span class="resume-hint">· 同一浏览器可续标</span></div>
       <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
     </div>
     <div class="toolbar-actions">
@@ -313,7 +313,7 @@
     <section class="card panel" aria-label="片段预览">
       <h2>当前片段 <span class="sub">可重复播放，看 1–2 遍再填表</span></h2>
       <div class="video-box">
-        <video id="player" controls playsinline preload="metadata" src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"></video>
+        <video id="player" controls playsinline preload="metadata" ></video>
       </div>
       <dl class="info-list">
         <dt>片段 ID</dt><dd><code id="infoId">—</code></dd>
@@ -407,6 +407,8 @@
 
 <div class="toast" id="toast" role="status"></div>
 
+<script src="./video-config.js"></script>
+<script src="./clips.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script>
 (function(){
@@ -417,23 +419,15 @@
   var ANNOTATION_TABLE = "emotion_annotations";
 
   /* ---------- 片段数据 ---------- */
-  var CLIPS = [
-    {
-      id: "DEMO-0001",
-      source: "示例源视频 flower.mp4（公开样本）",
-      src: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
-    },
-    {
-      id: "DEMO-0002",
-      source: "示例源视频 mov_bbb.mp4（公开样本）",
-      src: "https://www.w3schools.com/html/mov_bbb.mp4",
-    },
-    {
-      id: "DEMO-0003",
-      source: "示例源视频 ForBiggerBlazes.mp4（公开样本）",
-      src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
-    }
-  ];
+  var VIDEO_BASE_URL = String(window.EMOTION_VIDEO_BASE_URL || "").replace(/\/+$/, "");
+  var CLIPS = (Array.isArray(window.EMOTION_CLIPS) ? window.EMOTION_CLIPS : []).map(function(clip){
+    var path = String(clip.path || "").split("/").filter(Boolean).map(encodeURIComponent).join("/");
+    return {
+      id: String(clip.id),
+      source: String(clip.source || ""),
+      src: VIDEO_BASE_URL + "/" + path
+    };
+  });
 
   var EKMAN = [
     { key: "Happy",    zh: "快乐" },
