@@ -406,8 +406,8 @@
 
 <div class="toast" id="toast" role="status"></div>
 
-<script type="module">
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm";
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+<script>
 (function(){
   "use strict";
 
@@ -470,7 +470,9 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   var store = loadStore();
   var legacyRecords = store.records.slice();
   store.records = [];
-  var supabaseClient = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  var supabaseClient = window.supabase && typeof window.supabase.createClient === "function"
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+    : null;
   var currentUserId = null;
   var databaseReady = false;
   var isSaving = false;
@@ -602,6 +604,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   async function initializeBackend(){
     setConnectionStatus("正在连接 Supabase…", "");
     try{
+      if(!supabaseClient) throw new Error("Supabase JavaScript 库未能加载，请刷新页面重试。");
       var sessionResult = await supabaseClient.auth.getSession();
       if(sessionResult.error) throw sessionResult.error;
       var user = sessionResult.data.session && sessionResult.data.session.user;
