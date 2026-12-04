@@ -114,6 +114,7 @@
   details.guide summary .chev{margin-left:auto;color:var(--faint);transition:transform .2s}
   details.guide[open ] summary .chev{transform:rotate(180deg)}
   .guide-body{padding:2px 16px 16px;display:grid;grid-template-columns:1fr 1fr;gap:14px 28px}
+  .guide-column{display:flex;flex-direction:column;gap:14px;min-width:0}
   @media (max-width:720px){.guide-body{grid-template-columns:1fr}}
   .guide-body h3{font-size:14px;margin:0 0 4px}
   .guide-body p,.guide-body li{font-size:13.5px;color:var(--muted)}
@@ -265,44 +266,51 @@
   <details class="card guide" id="guide">
     <summary>标注说明（先读一遍再开始标，点击展开/收起）<span class="chev">▾</span></summary>
     <div class="guide-body">
-      <div>
-        <h3>主要情绪与第二情绪</h3>
-        <ul>
-          <li>先选择<b>主要情绪</b>。第二情绪指第二可能的疑似情绪；没有明确的第二种情绪时，请选择「没有第二情绪」。</li>
-          <li>第二情绪选择 Other 时，请补充说明具体情绪。</li>
-          <li><b>Neutral、作为主情绪的 Other、无法判断只能作为主要情绪</b>；选择其中之一时，第二情绪自动记为无。</li>
-          <li>这些特殊主情绪与 6 类 Ekman 情绪互斥；主情绪或第二情绪选择 Other 时要说明具体情绪，无法判断时要说明原因。</li>
-        </ul>
+      <div class="guide-column">
+        <div>
+          <h3>主要情绪与第二情绪</h3>
+          <ul>
+            <li>先选择<b>主要情绪</b>。第二情绪指第二可能的疑似情绪；没有明确的第二种情绪时，请选择「没有第二情绪」。</li>
+            <li>第二情绪选择 Other 时，请补充说明具体情绪。</li>
+            <li><b>Neutral、作为主情绪的 Other、无法判断只能作为主要情绪</b>；选择其中之一时，第二情绪自动记为无。</li>
+            <li>这些特殊主情绪与 6 类 Ekman 情绪互斥；主情绪或第二情绪选择 Other 时要说明具体情绪，无法判断时要说明原因。</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Neutral 和「无法判断」别混</h3>
+          <ul>
+            <li><b>Neutral</b>：片段看得清清楚楚，说话者就是没表现出情绪（平静陈述、面无表情）。这是对内容的判断。</li>
+            <li><b>无法判断</b>：片段本身没法标——脸被遮挡、片段太短、表情糊得看不清。这是片段质量问题，必须写明原因，这类片段会被排除。</li>
+            <li><b>Other</b>：有情绪，但这 6 类都不贴切，如困惑、尴尬、得意、害羞、专注。必须用一句话写明是什么情绪。</li>
+          </ul>
+        </div>
+        <div>
+          <h3>整体情绪强度锚定（主情绪 + 第二情绪，1–5）</h3>
+          <p><b>情绪强度（intensity）</b>是特定情绪事件整体反应的幅度，涵盖主观感受、生理唤起、表情和动作倾向。</p>
+          <table class="anchor-table">
+            <tr><th>1</th><td>极微弱（几乎察觉不到）</td><th>4</th><td>强</td></tr>
+            <tr><th>2</th><td>弱</td><th>5</th><td>极强</td></tr>
+            <tr><th>3</th><td>中等（清楚可辨但不强烈）</td><td colspan="2">无法判断时不填</td></tr>
+          </table>
+        </div>
       </div>
-      <div>
-        <h3>Neutral 和「无法判断」别混</h3>
-        <ul>
-          <li><b>Neutral</b>：片段看得清清楚楚，说话者就是没表现出情绪（平静陈述、面无表情）。这是对内容的判断。</li>
-          <li><b>无法判断</b>：片段本身没法标——脸被遮挡、片段太短、表情糊得看不清。这是片段质量问题，必须写明原因，这类片段会被排除。</li>
-          <li><b>Other</b>：有情绪，但这 6 类都不贴切，如困惑、尴尬、得意、害羞、专注。必须用一句话写明是什么情绪。</li>
-        </ul>
-      </div>
-      <div>
-        <h3>整体情绪强度锚定（主情绪 + 第二情绪，1–5）</h3>
-        <table class="anchor-table">
-          <tr><th>1</th><td>极微弱（几乎察觉不到）</td><th>4</th><td>强</td></tr>
-          <tr><th>2</th><td>弱</td><th>5</th><td>极强</td></tr>
-          <tr><th>3</th><td>中等（清楚可辨但不强烈）</td><td colspan="2">Neutral 或无法判断时不填</td></tr>
-        </table>
-      </div>
-      <div>
-        <h3>效价 Valence（1–9）</h3>
-        <ul>
-          <li>1 极不愉悦（痛苦、暴怒、绝望），3 不愉悦（烦躁、不满、低落），5 中性（无明显正负倾向），7 愉悦（轻松、满意、开心），9 极愉悦（狂喜、极度开心）；其余分值表示中间程度。</li>
-          <li>主情绪为 Neutral 时，效价选 5。无法判断时不填；Other 按补充说明的情绪来评。</li>
-        </ul>
-      </div>
-      <div>
-        <h3>唤醒度 Arousal（1–9）</h3>
-        <ul>
-          <li>1 极平静（放松、困倦、慵懒），3 偏低（安静、平和），5 中等（有反应但不激动），7 偏高（有精神、被唤起），9 极激活（高度亢奋、紧张、激动）；其余分值表示中间程度。</li>
-          <li>唤醒度与愉悦与否无关；悲伤、沮丧可能强度很大，但唤醒度偏低。无法判断时不填；Other 按补充说明的情绪来评。</li>
-        </ul>
+      <div class="guide-column">
+        <div>
+          <h3>效价 Valence（1–9）</h3>
+          <ul>
+            <li><b>效价（valence）</b>表示情绪体验从“愉快、积极”到“不愉快、消极”的连续维度，反映个体对情绪事件的主观正负感受。</li>
+            <li>1 极不愉悦（痛苦、暴怒、绝望），3 不愉悦（烦躁、不满、低落），5 中性（无明显正负倾向），7 愉悦（轻松、满意、开心），9 极愉悦（狂喜、极度开心）；其余分值表示中间程度。</li>
+            <li>主情绪为 Neutral 时，效价选 5。无法判断时不填；Other 按补充说明的情绪来评。</li>
+          </ul>
+        </div>
+        <div>
+          <h3>唤醒度 Arousal（1–9）</h3>
+          <ul>
+            <li><b>唤醒度（arousal）</b>表示核心情感从“镇静、昏沉”到“兴奋、紧张”的连续激活水平。</li>
+            <li>1 极平静（放松、困倦、慵懒），3 偏低（安静、平和），5 中等（有反应但不激动），7 偏高（有精神、被唤起），9 极激活（高度亢奋、紧张、激动）；其余分值表示中间程度。</li>
+            <li>唤醒度与情绪强度、效价并非正相关。如抑郁、悲伤情绪的强度可以很高，但是唤醒度很低；愤怒情绪的效价很低，但唤醒度可能较高。无法判断时不填；Other 按补充说明的情绪来评。</li>
+          </ul>
+        </div>
       </div>
     </div>
   </details>
@@ -622,7 +630,7 @@
     if(special === "Other" && !otherText) return null;
     if(special === "CannotJudge" && !cannotReason) return null;
     if(secondary === "Other" && !secondaryOtherText) return null;
-    if(special === "Neutral" || special === "CannotJudge") intensity = null;
+    if(special === "CannotJudge") intensity = null;
     else if(intensity == null || !Number.isInteger(intensity) || intensity < 1 || intensity > 5) return null;
     if(valence != null && (!Number.isInteger(valence) || valence < 1 || valence > 9)) return null;
     if(arousal != null && (!Number.isInteger(arousal) || arousal < 1 || arousal > 9)) return null;
@@ -839,8 +847,8 @@
   }
 
   function emotionNeedsIntensity(){
-    // Neutral 与无法判断不填整体强度；Other 与 Ekman 要填。
-    return Boolean(state.primaryEmotion && state.primaryEmotion !== "Neutral" && state.primaryEmotion !== "CannotJudge");
+    // Neutral、Other 与 Ekman 都需要评价强度；无法判断时不填。
+    return Boolean(state.primaryEmotion && state.primaryEmotion !== "CannotJudge");
   }
   function emotionNeedsValenceAndArousal(){
     // 效价与唤醒度在 Neutral 时仍需评分（Neutral 效价通常为 5）；无法判断时不填。
@@ -898,7 +906,7 @@
     disableSegs($("intensityRow"), !needIntensity);
     disableSegs($("valenceRow"), !needValenceAndArousal);
     disableSegs($("arousalRow"), !needValenceAndArousal);
-    $("intensityNote").textContent = noPrimary ? "请先选择主要情绪。" : "已选 Neutral / 无法判断，本项不填。";
+    $("intensityNote").textContent = noPrimary ? "请先选择主要情绪。" : "已选「无法判断」，本项不填。";
     $("valenceNote").textContent = noPrimary ? "请先选择主要情绪。" : "无法判断时，本项不填。";
     $("arousalNote").textContent = noPrimary ? "请先选择主要情绪。" : "无法判断时，本项不填。";
     $("intensityNote").classList.toggle("show", !needIntensity);
