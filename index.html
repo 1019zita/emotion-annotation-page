@@ -133,6 +133,9 @@
 
   .video-box{background:#000;border-radius:10px;overflow:hidden;line-height:0}
   .video-box video{width:100%;height:660px;max-height:none;background:#000;object-fit:contain}
+  .clip-jump{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;margin-bottom:10px}
+  .clip-jump label{font-size:13px;font-weight:700;white-space:nowrap}
+  .clip-jump select{min-width:0}
   .clip-nav-row{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
   .clip-tab{
     flex:1 1 0;min-width:100px;border:1px solid var(--line-strong);background:var(--surface);
@@ -320,6 +323,10 @@
     <!-- 当前片段 -->
     <section class="card panel" aria-label="片段预览">
       <h2>当前片段 <span class="sub">可重复播放，看 1–2 遍再填表</span></h2>
+      <div class="clip-jump">
+        <label for="clipJump">按播放顺序跳转</label>
+        <select class="text-input" id="clipJump" aria-label="按播放顺序选择片段"></select>
+      </div>
       <div class="video-box">
         <video id="player" controls playsinline preload="metadata" ></video>
       </div>
@@ -728,6 +735,25 @@
   }
 
   /* ---------- 构建选项 ---------- */
+  function buildClipJumpMenu(){
+    var menu = $("clipJump");
+    var digits = String(CLIPS.length).length;
+    CLIPS.forEach(function(clip, index){
+      var option = document.createElement("option");
+      option.value = String(index);
+      var order = String(index + 1);
+      while(order.length < digits) order = "0" + order;
+      option.textContent = order + " · " + clip.id;
+      menu.appendChild(option);
+    });
+    menu.addEventListener("change", function(){
+      var nextIndex = Number(menu.value);
+      if(isSaving || !Number.isInteger(nextIndex) || nextIndex < 0 || nextIndex >= CLIPS.length || nextIndex === state.clipIndex) return;
+      saveResumeState(undefined, true);
+      loadClip(nextIndex);
+    });
+  }
+
   function buildChips(){
     var primaryRow = $("primaryRow");
     EKMAN.forEach(function(e){
@@ -999,6 +1025,7 @@
 
   function loadClip(index){
     state.clipIndex = (index + CLIPS.length) % CLIPS.length;
+    $("clipJump").value = String(state.clipIndex);
     var clip = CLIPS[state.clipIndex];
     player.src = clip.src;
     player.load();
@@ -1095,6 +1122,7 @@
     $("submitBtn").disabled = true;
     $("prevBtn").disabled = true;
     $("nextBtn").disabled = true;
+    $("clipJump").disabled = true;
     setConnectionStatus("正在提交标注…", "");
     try{
       var response = await supabaseClient.from(ANNOTATION_TABLE).upsert(
@@ -1134,6 +1162,7 @@
       $("submitBtn").disabled = false;
       $("prevBtn").disabled = false;
       $("nextBtn").disabled = false;
+      $("clipJump").disabled = false;
     }
   }
 
@@ -1199,6 +1228,7 @@
 
   /* ---------- 初始化 ---------- */
   buildChips();
+  buildClipJumpMenu();
   if(store.annotatorId) $("annotatorId").value = store.annotatorId;
   loadClip(getSavedClipIndex(store.annotatorId, 0));
   initializeBackend();
