@@ -271,7 +271,7 @@
           <li>先选择<b>主要情绪</b>。第二情绪指第二可能的疑似情绪；没有明确的第二种情绪时，请选择「没有第二情绪」。</li>
           <li>第二情绪选择 Other 时，请补充说明具体情绪。</li>
           <li><b>Neutral、作为主情绪的 Other、无法判断只能作为主要情绪</b>；选择其中之一时，第二情绪自动记为无。</li>
-          <li>这些特殊主情绪与 7 类 Ekman 情绪互斥；主情绪或第二情绪选择 Other 时要说明具体情绪，无法判断时要说明原因。</li>
+          <li>这些特殊主情绪与 6 类 Ekman 情绪互斥；主情绪或第二情绪选择 Other 时要说明具体情绪，无法判断时要说明原因。</li>
         </ul>
       </div>
       <div>
@@ -279,7 +279,7 @@
         <ul>
           <li><b>Neutral</b>：片段看得清清楚楚，说话者就是没表现出情绪（平静陈述、面无表情）。这是对内容的判断。</li>
           <li><b>无法判断</b>：片段本身没法标——脸被遮挡、片段太短、表情糊得看不清。这是片段质量问题，必须写明原因，这类片段会被排除。</li>
-          <li><b>Other</b>：有情绪，但 7 类都不贴切，如困惑、尴尬、得意、害羞、专注。必须用一句话写明是什么情绪。</li>
+          <li><b>Other</b>：有情绪，但这 6 类都不贴切，如困惑、尴尬、得意、害羞、专注。必须用一句话写明是什么情绪。</li>
         </ul>
       </div>
       <div>
@@ -435,9 +435,9 @@
     { key: "Anger",    zh: "愤怒" },
     { key: "Fear",     zh: "恐惧" },
     { key: "Disgust",  zh: "厌恶" },
-    { key: "Surprise", zh: "惊讶" },
-    { key: "Contempt", zh: "轻蔑" }
+    { key: "Surprise", zh: "惊讶" }
   ];
+  var EKMAN_KEYS = EKMAN.map(function(e){ return e.key; });
   var SPECIALS = [
     { key: "Neutral", zh: "Neutral 中性（确实没情绪）" },
     { key: "Other",   zh: "Other 其他情绪" },
@@ -616,8 +616,8 @@
     var annotatorId = record.annotator_id ? String(record.annotator_id).trim() : "";
 
     if(!record.clip_id || !annotatorId || ["high","medium","low"].indexOf(confidence) < 0) return null;
-    if(!special && ["Happy","Sad","Anger","Fear","Disgust","Surprise","Contempt"].indexOf(primary) < 0) return null;
-    if(secondary != null && ["Happy","Sad","Anger","Fear","Disgust","Surprise","Contempt","Other"].indexOf(secondary) < 0) return null;
+    if(!special && EKMAN_KEYS.indexOf(primary) < 0) return null;
+    if(secondary != null && EKMAN_KEYS.indexOf(secondary) < 0 && secondary !== "Other") return null;
     if(primary && secondary === primary) return null;
     if(special === "Other" && !otherText) return null;
     if(special === "CannotJudge" && !cannotReason) return null;
@@ -798,6 +798,9 @@
   function isSpecialEmotion(key){
     return SPECIAL_KEYS.indexOf(key) >= 0;
   }
+  function isEkmanEmotion(key){
+    return EKMAN_KEYS.indexOf(key) >= 0;
+  }
   function togglePrimary(key){
     var previous = state.primaryEmotion;
     var next = previous === key ? null : key;
@@ -934,9 +937,14 @@
     resetForm();
     if(!r) return;
     var oldEmotions = Array.isArray(r.emotions) ? r.emotions : [];
-    state.primaryEmotion = r.primary_emotion || r.special || oldEmotions[0] || null;
+    var recordedPrimary = r.primary_emotion || r.special || oldEmotions[0] || null;
+    state.primaryEmotion = recordedPrimary === "Contempt" ? null : recordedPrimary;
     if(isSpecialEmotion(state.primaryEmotion)){
       state.secondaryEmotion = NO_SECONDARY;
+    }else if(recordedPrimary === "Contempt"){
+      state.secondaryEmotion = null;
+    }else if(r.secondary_emotion === "Contempt" || oldEmotions[1] === "Contempt"){
+      state.secondaryEmotion = null;
     }else if(r.secondary_emotion){
       state.secondaryEmotion = r.secondary_emotion;
     }else if(oldEmotions[1]){
@@ -960,8 +968,9 @@
     resetForm();
     if(!draft) return;
     formDirty = true;
-    state.primaryEmotion = draft.primaryEmotion || null;
-    state.secondaryEmotion = draft.secondaryEmotion || null;
+    state.primaryEmotion = draft.primaryEmotion === "Contempt" ? null : (draft.primaryEmotion || null);
+    state.secondaryEmotion = draft.secondaryEmotion === "Contempt" ? null : (draft.secondaryEmotion || null);
+    if(!state.primaryEmotion) state.secondaryEmotion = null;
     state.intensity = draft.intensity == null ? null : Number(draft.intensity);
     state.valence = draft.valence == null ? null : Number(draft.valence);
     state.arousal = draft.arousal == null ? null : Number(draft.arousal);
@@ -1027,10 +1036,12 @@
   function validate(){
     if(!currentAnnotator()) return "请先在页面顶部填写标注员 ID。";
     if(!state.primaryEmotion) return "第 1 项「主要情绪」还没选。";
+    if(!isSpecialEmotion(state.primaryEmotion) && !isEkmanEmotion(state.primaryEmotion)) return "主要情绪选项已更新，请重新选择。";
     if(state.primaryEmotion === "Other" && !$("otherText").value.trim()) return "选了 Other，请用一句话写明是什么情绪。";
     if(state.primaryEmotion === "CannotJudge" && !$("cannotText").value.trim()) return "选了「无法判断」，请写明原因（遮挡、太短、表情不清等）。";
     if(!state.confidence) return "请先评价你对主情绪判断的确信程度。";
     if(!state.secondaryEmotion) return "第 2 项「第二情绪」还没选；没有第二种情绪时请选择「没有第二情绪」。";
+    if(state.secondaryEmotion !== NO_SECONDARY && state.secondaryEmotion !== "Other" && !isEkmanEmotion(state.secondaryEmotion)) return "第二情绪选项已更新，请重新选择。";
     if(state.secondaryEmotion === "Other" && !$("secondaryOtherText").value.trim()) return "第二情绪选了 Other，请用一句话写明是什么情绪。";
     if(emotionNeedsIntensity() && !state.intensity) return "第 3 项「整体情绪强度」还没选（1–5）。";
     if(emotionNeedsValenceAndArousal()){
