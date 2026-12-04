@@ -114,6 +114,7 @@
   details.guide summary .chev{margin-left:auto;color:var(--faint);transition:transform .2s}
   details.guide[open ] summary .chev{transform:rotate(180deg)}
   .guide-body{padding:2px 16px 16px;display:grid;grid-template-columns:1fr 1fr;gap:14px 28px}
+  .guide-column{display:flex;flex-direction:column;gap:14px;min-width:0}
   @media (max-width:720px){.guide-body{grid-template-columns:1fr}}
   .guide-body h3{font-size:14px;margin:0 0 4px}
   .guide-body p,.guide-body li{font-size:13.5px;color:var(--muted)}
@@ -252,7 +253,7 @@
       <input id="annotatorId" type="text" placeholder="如 A03（心理学学生编号）" autocomplete="off" />
     </div>
     <div class="progress-box">
-      <div class="progress-text">本批进度：已标注 <span id="progDone">0</span> / <span id="progTotal">3</span> 条 <span class="resume-hint">· 同一浏览器可续标</span></div>
+      <div class="progress-text">本批进度：已标注 <span id="progDone">0</span> / <span id="progTotal">555</span> 条 <span class="resume-hint">· 同一浏览器可续标</span></div>
       <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
     </div>
     <div class="toolbar-actions">
@@ -265,44 +266,51 @@
   <details class="card guide" id="guide">
     <summary>标注说明（先读一遍再开始标，点击展开/收起）<span class="chev">▾</span></summary>
     <div class="guide-body">
-      <div>
-        <h3>主要情绪与第二情绪</h3>
-        <ul>
-          <li>先选择<b>主要情绪</b>。第二情绪指第二可能的疑似情绪；没有明确的第二种情绪时，请选择「没有第二情绪」。</li>
-          <li>第二情绪选择 Other 时，请补充说明具体情绪。</li>
-          <li><b>Neutral、作为主情绪的 Other、无法判断只能作为主要情绪</b>；选择其中之一时，第二情绪自动记为无。</li>
-          <li>这些特殊主情绪与 7 类 Ekman 情绪互斥；主情绪或第二情绪选择 Other 时要说明具体情绪，无法判断时要说明原因。</li>
-        </ul>
+      <div class="guide-column">
+        <div>
+          <h3>主要情绪与第二情绪</h3>
+          <ul>
+            <li>先选择<b>主要情绪</b>。第二情绪指第二可能的疑似情绪；没有明确的第二种情绪时，请选择「没有第二情绪」。</li>
+            <li>第二情绪选择其他情绪（Other）时，请补充说明具体情绪。</li>
+            <li><b>中性（Neutral）、作为主情绪的其他情绪（Other）、无法判断只能作为主要情绪</b>；选择其中之一时，第二情绪自动记为无。</li>
+            <li>这些特殊主情绪与六类基本情绪（Ekman）互斥；主情绪或第二情绪选择其他情绪（Other）时要说明具体情绪，无法判断时要说明原因。</li>
+          </ul>
+        </div>
+        <div>
+          <h3>「中性（Neutral）」和「无法判断」别混</h3>
+          <ul>
+            <li><b>中性（Neutral）</b>：片段看得清清楚楚，说话者就是没表现出情绪（平静陈述、面无表情）。这是对内容的判断。</li>
+            <li><b>无法判断</b>：片段本身没法标——脸被遮挡、片段太短、表情糊得看不清。这是片段质量问题，必须写明原因，这类片段会被排除。</li>
+            <li><b>其他情绪（Other）</b>：有情绪，但这 6 类都不贴切，如困惑、尴尬、得意、害羞、专注。必须用一句话写明是什么情绪。</li>
+          </ul>
+        </div>
+        <div>
+          <h3>整体情绪强度锚定（主情绪 + 第二情绪，1–5）</h3>
+          <p><b>情绪强度（intensity）</b>是特定情绪事件整体反应的幅度，涵盖主观感受、生理唤起、表情和动作倾向。</p>
+          <table class="anchor-table">
+            <tr><th>1</th><td>极微弱（几乎察觉不到）</td><th>4</th><td>强</td></tr>
+            <tr><th>2</th><td>弱</td><th>5</th><td>极强</td></tr>
+            <tr><th>3</th><td>中等（清楚可辨但不强烈）</td><td colspan="2">无法判断时不填</td></tr>
+          </table>
+        </div>
       </div>
-      <div>
-        <h3>Neutral 和「无法判断」别混</h3>
-        <ul>
-          <li><b>Neutral</b>：片段看得清清楚楚，说话者就是没表现出情绪（平静陈述、面无表情）。这是对内容的判断。</li>
-          <li><b>无法判断</b>：片段本身没法标——脸被遮挡、片段太短、表情糊得看不清。这是片段质量问题，必须写明原因，这类片段会被排除。</li>
-          <li><b>Other</b>：有情绪，但 7 类都不贴切，如困惑、尴尬、得意、害羞、专注。必须用一句话写明是什么情绪。</li>
-        </ul>
-      </div>
-      <div>
-        <h3>整体情绪强度锚定（主情绪 + 第二情绪，1–5）</h3>
-        <table class="anchor-table">
-          <tr><th>1</th><td>极微弱（几乎察觉不到）</td><th>4</th><td>强</td></tr>
-          <tr><th>2</th><td>弱</td><th>5</th><td>极强</td></tr>
-          <tr><th>3</th><td>中等（清楚可辨但不强烈）</td><td colspan="2">Neutral 或无法判断时不填</td></tr>
-        </table>
-      </div>
-      <div>
-        <h3>效价 Valence（1–9）</h3>
-        <ul>
-          <li>1 极不愉悦（痛苦、暴怒、绝望），3 不愉悦（烦躁、不满、低落），5 中性（无明显正负倾向），7 愉悦（轻松、满意、开心），9 极愉悦（狂喜、极度开心）；其余分值表示中间程度。</li>
-          <li>主情绪为 Neutral 时，效价选 5。无法判断时不填；Other 按补充说明的情绪来评。</li>
-        </ul>
-      </div>
-      <div>
-        <h3>唤醒度 Arousal（1–9）</h3>
-        <ul>
-          <li>1 极平静（放松、困倦、慵懒），3 偏低（安静、平和），5 中等（有反应但不激动），7 偏高（有精神、被唤起），9 极激活（高度亢奋、紧张、激动）；其余分值表示中间程度。</li>
-          <li>唤醒度与愉悦与否无关；悲伤、沮丧可能强度很大，但唤醒度偏低。无法判断时不填；Other 按补充说明的情绪来评。</li>
-        </ul>
+      <div class="guide-column">
+        <div>
+          <h3>效价 Valence（1–9）</h3>
+          <ul>
+            <li><b>效价（valence）</b>表示情绪体验从“愉快、积极”到“不愉快、消极”的连续维度，反映个体对情绪事件的主观正负感受。</li>
+            <li>1 极不愉悦（痛苦、暴怒、绝望），3 不愉悦（烦躁、不满、低落），5 中性（无明显正负倾向），7 愉悦（轻松、满意、开心），9 极愉悦（狂喜、极度开心）；其余分值表示中间程度。</li>
+            <li>主情绪为中性（Neutral）时，效价选 5。无法判断时不填；其他情绪（Other）按补充说明的情绪来评。</li>
+          </ul>
+        </div>
+        <div>
+          <h3>唤醒度 Arousal（1–9）</h3>
+          <ul>
+            <li><b>唤醒度（arousal）</b>表示核心情感从“镇静、昏沉”到“兴奋、紧张”的连续激活水平。</li>
+            <li>1 极平静（放松、困倦、慵懒），3 偏低（安静、平和），5 中等（有反应但不激动），7 偏高（有精神、被唤起），9 极激活（高度亢奋、紧张、激动）；其余分值表示中间程度。</li>
+            <li>唤醒度与情绪强度、效价没有直接关系。如抑郁、悲伤情绪的强度可以很高，但是唤醒度很低；愤怒情绪的效价很低，但唤醒度可能较高。<br>无法判断时不填；其他情绪（Other）按补充说明的情绪来评。</li>
+          </ul>
+        </div>
       </div>
     </div>
   </details>
@@ -313,7 +321,7 @@
     <section class="card panel" aria-label="片段预览">
       <h2>当前片段 <span class="sub">可重复播放，看 1–2 遍再填表</span></h2>
       <div class="video-box">
-        <video id="player" controls playsinline preload="metadata" src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"></video>
+        <video id="player" controls playsinline preload="metadata" ></video>
       </div>
       <dl class="info-list">
         <dt>片段 ID</dt><dd><code id="infoId">—</code></dd>
@@ -330,11 +338,11 @@
           <div class="question-column">
         <div class="form-section" id="primarySection">
           <h3><span class="no">1</span>主要情绪 <span class="req">*</span></h3>
-          <p class="hint">请选择片段中最主要的情绪；也可以选择 Neutral、Other 或无法判断。</p>
+          <p class="hint">请选择片段中最主要的情绪；也可以选择中性（Neutral）、其他情绪（Other）或无法判断。</p>
           <div class="chip-row" id="primaryRow"></div>
           <div class="chip-row" id="specialRow" style="margin-top:8px"></div>
           <div class="cond" id="otherBox">
-            <label for="otherText">Other 是什么情绪？用一句话写明 <span class="req">*</span>（如：困惑、尴尬、得意）</label>
+            <label for="otherText">其他情绪（Other）是什么？用一句话写明 <span class="req">*</span>（如：困惑、尴尬、得意）</label>
             <input class="text-input" id="otherText" type="text" placeholder="如：有点尴尬的笑" autocomplete="off" />
           </div>
           <div class="cond" id="cannotBox">
@@ -354,7 +362,7 @@
           <p class="zone-note" id="secondaryNote"></p>
           <div class="chip-row" id="secondaryRow" role="group" aria-label="第二情绪"></div>
           <div class="cond" id="secondaryOtherBox">
-            <label for="secondaryOtherText">Other 第二情绪是什么？用一句话写明 <span class="req">*</span></label>
+            <label for="secondaryOtherText">其他情绪（Other）作为第二情绪是什么？用一句话写明 <span class="req">*</span></label>
             <input class="text-input" id="secondaryOtherText" type="text" placeholder="如：有点尴尬的笑" autocomplete="off" />
           </div>
         </div>
@@ -364,7 +372,7 @@
         <div class="form-section" id="intensityZone">
           <h3><span class="no">3</span>整体情绪强度 <span class="req">*</span></h3>
           <p class="hint">请判断片段中情绪的整体强弱。主情绪与第二情绪合在一起评。</p>
-          <p class="zone-note" id="intensityNote">已选 Neutral / 无法判断，本项不填。</p>
+          <p class="zone-note" id="intensityNote">已选中性（Neutral）/ 无法判断，本项不填。</p>
           <div class="seg-row" id="intensityRow" role="radiogroup" aria-label="主情绪与第二情绪的整体强度"></div>
         </div>
 
@@ -407,6 +415,8 @@
 
 <div class="toast" id="toast" role="status"></div>
 
+<script src="./video-config.js"></script>
+<script src="./clips.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script>
 (function(){
@@ -417,23 +427,15 @@
   var ANNOTATION_TABLE = "emotion_annotations";
 
   /* ---------- 片段数据 ---------- */
-  var CLIPS = [
-    {
-      id: "DEMO-0001",
-      source: "示例源视频 flower.mp4（公开样本）",
-      src: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
-    },
-    {
-      id: "DEMO-0002",
-      source: "示例源视频 mov_bbb.mp4（公开样本）",
-      src: "https://www.w3schools.com/html/mov_bbb.mp4",
-    },
-    {
-      id: "DEMO-0003",
-      source: "示例源视频 ForBiggerBlazes.mp4（公开样本）",
-      src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
-    }
-  ];
+  var VIDEO_BASE_URL = String(window.EMOTION_VIDEO_BASE_URL || "").replace(/\/+$/, "");
+  var CLIPS = (Array.isArray(window.EMOTION_CLIPS) ? window.EMOTION_CLIPS : []).map(function(clip){
+    var path = String(clip.path || "").split("/").filter(Boolean).map(encodeURIComponent).join("/");
+    return {
+      id: String(clip.id),
+      source: String(clip.source || ""),
+      src: VIDEO_BASE_URL + "/videos/" + path
+    };
+  });
 
   var EKMAN = [
     { key: "Happy",    zh: "快乐" },
@@ -441,19 +443,19 @@
     { key: "Anger",    zh: "愤怒" },
     { key: "Fear",     zh: "恐惧" },
     { key: "Disgust",  zh: "厌恶" },
-    { key: "Surprise", zh: "惊讶" },
-    { key: "Contempt", zh: "轻蔑" }
+    { key: "Surprise", zh: "惊讶" }
   ];
+  var EKMAN_KEYS = EKMAN.map(function(e){ return e.key; });
   var SPECIALS = [
-    { key: "Neutral", zh: "Neutral 中性（确实没情绪）" },
-    { key: "Other",   zh: "Other 其他情绪" },
+    { key: "Neutral", zh: "中性", en: "Neutral" },
+    { key: "Other",   zh: "其他情绪", en: "Other" },
     { key: "CannotJudge", zh: "无法判断" }
   ];
   var SPECIAL_KEYS = SPECIALS.map(function(s){ return s.key; });
   var NO_SECONDARY = "__none__";
   var INTENSITY_LABELS = ["", "极微弱", "弱", "中等", "强", "极强"];
   var CONFIDENCE = [
-    { key: "high", zh: "高" }, { key: "medium", zh: "中" }, { key: "low", zh: "低" }
+    { key: "low", zh: "低" }, { key: "medium", zh: "中" }, { key: "high", zh: "高" }
   ];
   var LS_KEY = "emotion-annotation-demo-v1";
 
@@ -622,13 +624,13 @@
     var annotatorId = record.annotator_id ? String(record.annotator_id).trim() : "";
 
     if(!record.clip_id || !annotatorId || ["high","medium","low"].indexOf(confidence) < 0) return null;
-    if(!special && ["Happy","Sad","Anger","Fear","Disgust","Surprise","Contempt"].indexOf(primary) < 0) return null;
-    if(secondary != null && ["Happy","Sad","Anger","Fear","Disgust","Surprise","Contempt","Other"].indexOf(secondary) < 0) return null;
+    if(!special && EKMAN_KEYS.indexOf(primary) < 0) return null;
+    if(secondary != null && EKMAN_KEYS.indexOf(secondary) < 0 && secondary !== "Other") return null;
     if(primary && secondary === primary) return null;
     if(special === "Other" && !otherText) return null;
     if(special === "CannotJudge" && !cannotReason) return null;
     if(secondary === "Other" && !secondaryOtherText) return null;
-    if(special === "Neutral" || special === "CannotJudge") intensity = null;
+    if(special === "CannotJudge") intensity = null;
     else if(intensity == null || !Number.isInteger(intensity) || intensity < 1 || intensity > 5) return null;
     if(valence != null && (!Number.isInteger(valence) || valence < 1 || valence > 9)) return null;
     if(arousal != null && (!Number.isInteger(arousal) || arousal < 1 || arousal > 9)) return null;
@@ -739,7 +741,7 @@
     SPECIALS.forEach(function(s){
       var b = document.createElement("button");
       b.type = "button"; b.className = "chip special"; b.dataset.key = s.key;
-      b.textContent = s.zh;
+      b.innerHTML = s.en ? s.zh + ' <span class="en">' + s.en + '</span>' : s.zh;
       b.addEventListener("click", function(){ togglePrimary(s.key); });
       sr.appendChild(b);
     });
@@ -754,7 +756,7 @@
     });
     var otherSecondary = document.createElement("button");
     otherSecondary.type = "button"; otherSecondary.className = "chip special";
-    otherSecondary.dataset.key = "Other"; otherSecondary.textContent = "Other 其他情绪";
+    otherSecondary.dataset.key = "Other"; otherSecondary.innerHTML = "其他情绪 <span class=\"en\">Other</span>";
     otherSecondary.addEventListener("click", function(){ toggleSecondary("Other"); });
     secondaryRow.appendChild(otherSecondary);
     var none = document.createElement("button");
@@ -804,6 +806,9 @@
   function isSpecialEmotion(key){
     return SPECIAL_KEYS.indexOf(key) >= 0;
   }
+  function isEkmanEmotion(key){
+    return EKMAN_KEYS.indexOf(key) >= 0;
+  }
   function togglePrimary(key){
     var previous = state.primaryEmotion;
     var next = previous === key ? null : key;
@@ -842,8 +847,8 @@
   }
 
   function emotionNeedsIntensity(){
-    // Neutral 与无法判断不填整体强度；Other 与 Ekman 要填。
-    return Boolean(state.primaryEmotion && state.primaryEmotion !== "Neutral" && state.primaryEmotion !== "CannotJudge");
+    // Neutral、Other 与 Ekman 都需要评价强度；无法判断时不填。
+    return Boolean(state.primaryEmotion && state.primaryEmotion !== "CannotJudge");
   }
   function emotionNeedsValenceAndArousal(){
     // 效价与唤醒度在 Neutral 时仍需评分（Neutral 效价通常为 5）；无法判断时不填。
@@ -886,7 +891,7 @@
     }
     var secondaryNote = $("secondaryNote");
     secondaryNote.textContent = !state.primaryEmotion ? "请先选择主要情绪。" :
-      (specialPrimary ? "主要情绪为 Neutral、Other 或无法判断时，第二情绪自动记为无。" : "");
+      (specialPrimary ? "主要情绪为中性（Neutral）、其他情绪（Other）或无法判断时，第二情绪自动记为无。" : "");
     secondaryNote.classList.toggle("show", secondaryLocked);
     $("otherBox").classList.toggle("show", state.primaryEmotion === "Other");
     $("cannotBox").classList.toggle("show", state.primaryEmotion === "CannotJudge");
@@ -901,7 +906,7 @@
     disableSegs($("intensityRow"), !needIntensity);
     disableSegs($("valenceRow"), !needValenceAndArousal);
     disableSegs($("arousalRow"), !needValenceAndArousal);
-    $("intensityNote").textContent = noPrimary ? "请先选择主要情绪。" : "已选 Neutral / 无法判断，本项不填。";
+    $("intensityNote").textContent = noPrimary ? "请先选择主要情绪。" : "已选「无法判断」，本项不填。";
     $("valenceNote").textContent = noPrimary ? "请先选择主要情绪。" : "无法判断时，本项不填。";
     $("arousalNote").textContent = noPrimary ? "请先选择主要情绪。" : "无法判断时，本项不填。";
     $("intensityNote").classList.toggle("show", !needIntensity);
@@ -940,9 +945,14 @@
     resetForm();
     if(!r) return;
     var oldEmotions = Array.isArray(r.emotions) ? r.emotions : [];
-    state.primaryEmotion = r.primary_emotion || r.special || oldEmotions[0] || null;
+    var recordedPrimary = r.primary_emotion || r.special || oldEmotions[0] || null;
+    state.primaryEmotion = recordedPrimary === "Contempt" ? null : recordedPrimary;
     if(isSpecialEmotion(state.primaryEmotion)){
       state.secondaryEmotion = NO_SECONDARY;
+    }else if(recordedPrimary === "Contempt"){
+      state.secondaryEmotion = null;
+    }else if(r.secondary_emotion === "Contempt" || oldEmotions[1] === "Contempt"){
+      state.secondaryEmotion = null;
     }else if(r.secondary_emotion){
       state.secondaryEmotion = r.secondary_emotion;
     }else if(oldEmotions[1]){
@@ -966,8 +976,9 @@
     resetForm();
     if(!draft) return;
     formDirty = true;
-    state.primaryEmotion = draft.primaryEmotion || null;
-    state.secondaryEmotion = draft.secondaryEmotion || null;
+    state.primaryEmotion = draft.primaryEmotion === "Contempt" ? null : (draft.primaryEmotion || null);
+    state.secondaryEmotion = draft.secondaryEmotion === "Contempt" ? null : (draft.secondaryEmotion || null);
+    if(!state.primaryEmotion) state.secondaryEmotion = null;
     state.intensity = draft.intensity == null ? null : Number(draft.intensity);
     state.valence = draft.valence == null ? null : Number(draft.valence);
     state.arousal = draft.arousal == null ? null : Number(draft.arousal);
@@ -1033,11 +1044,13 @@
   function validate(){
     if(!currentAnnotator()) return "请先在页面顶部填写标注员 ID。";
     if(!state.primaryEmotion) return "第 1 项「主要情绪」还没选。";
-    if(state.primaryEmotion === "Other" && !$("otherText").value.trim()) return "选了 Other，请用一句话写明是什么情绪。";
+    if(!isSpecialEmotion(state.primaryEmotion) && !isEkmanEmotion(state.primaryEmotion)) return "主要情绪选项已更新，请重新选择。";
+    if(state.primaryEmotion === "Other" && !$("otherText").value.trim()) return "选了其他情绪（Other），请用一句话写明是什么情绪。";
     if(state.primaryEmotion === "CannotJudge" && !$("cannotText").value.trim()) return "选了「无法判断」，请写明原因（遮挡、太短、表情不清等）。";
     if(!state.confidence) return "请先评价你对主情绪判断的确信程度。";
     if(!state.secondaryEmotion) return "第 2 项「第二情绪」还没选；没有第二种情绪时请选择「没有第二情绪」。";
-    if(state.secondaryEmotion === "Other" && !$("secondaryOtherText").value.trim()) return "第二情绪选了 Other，请用一句话写明是什么情绪。";
+    if(state.secondaryEmotion !== NO_SECONDARY && state.secondaryEmotion !== "Other" && !isEkmanEmotion(state.secondaryEmotion)) return "第二情绪选项已更新，请重新选择。";
+    if(state.secondaryEmotion === "Other" && !$("secondaryOtherText").value.trim()) return "第二情绪选了其他情绪（Other），请用一句话写明是什么情绪。";
     if(emotionNeedsIntensity() && !state.intensity) return "第 3 项「整体情绪强度」还没选（1–5）。";
     if(emotionNeedsValenceAndArousal()){
       if(state.valence === null) return "第 4 项「情绪效价」还没选（1–9）。";
