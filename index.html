@@ -271,9 +271,9 @@
           <h3>主要情绪与第二情绪</h3>
           <ul>
             <li>先选择<b>主要情绪</b>。第二情绪指第二可能的疑似情绪；没有明确的第二种情绪时，请选择「没有第二情绪」。</li>
-            <li>第二情绪选择 Other 时，请补充说明具体情绪。</li>
-            <li><b>Neutral、作为主情绪的 Other、无法判断只能作为主要情绪</b>；选择其中之一时，第二情绪自动记为无。</li>
-            <li>这些特殊主情绪与 6 类 Ekman 情绪互斥；主情绪或第二情绪选择 Other 时要说明具体情绪，无法判断时要说明原因。</li>
+            <li>第二情绪选择其他情绪（Other）时，请补充说明具体情绪。</li>
+            <li><b>中性（Neutral）、作为主情绪的其他情绪（Other）、无法判断只能作为主要情绪</b>；选择其中之一时，第二情绪自动记为无。</li>
+            <li>这些特殊主情绪与六类基本情绪（Ekman）互斥；主情绪或第二情绪选择其他情绪（Other）时要说明具体情绪，无法判断时要说明原因。</li>
           </ul>
         </div>
         <div>
@@ -281,7 +281,7 @@
           <ul>
             <li><b>中性（Neutral）</b>：片段看得清清楚楚，说话者就是没表现出情绪（平静陈述、面无表情）。这是对内容的判断。</li>
             <li><b>无法判断</b>：片段本身没法标——脸被遮挡、片段太短、表情糊得看不清。这是片段质量问题，必须写明原因，这类片段会被排除。</li>
-            <li><b>Other</b>：有情绪，但这 6 类都不贴切，如困惑、尴尬、得意、害羞、专注。必须用一句话写明是什么情绪。</li>
+            <li><b>其他情绪（Other）</b>：有情绪，但这 6 类都不贴切，如困惑、尴尬、得意、害羞、专注。必须用一句话写明是什么情绪。</li>
           </ul>
         </div>
         <div>
@@ -300,7 +300,7 @@
           <ul>
             <li><b>效价（valence）</b>表示情绪体验从“愉快、积极”到“不愉快、消极”的连续维度，反映个体对情绪事件的主观正负感受。</li>
             <li>1 极不愉悦（痛苦、暴怒、绝望），3 不愉悦（烦躁、不满、低落），5 中性（无明显正负倾向），7 愉悦（轻松、满意、开心），9 极愉悦（狂喜、极度开心）；其余分值表示中间程度。</li>
-            <li>主情绪为 Neutral 时，效价选 5。无法判断时不填；Other 按补充说明的情绪来评。</li>
+            <li>主情绪为中性（Neutral）时，效价选 5。无法判断时不填；其他情绪（Other）按补充说明的情绪来评。</li>
           </ul>
         </div>
         <div>
@@ -308,7 +308,7 @@
           <ul>
             <li><b>唤醒度（arousal）</b>表示核心情感从“镇静、昏沉”到“兴奋、紧张”的连续激活水平。</li>
             <li>1 极平静（放松、困倦、慵懒），3 偏低（安静、平和），5 中等（有反应但不激动），7 偏高（有精神、被唤起），9 极激活（高度亢奋、紧张、激动）；其余分值表示中间程度。</li>
-            <li>唤醒度与情绪强度、效价并非正相关。如抑郁、悲伤情绪的强度可以很高，但是唤醒度很低；愤怒情绪的效价很低，但唤醒度可能较高。无法判断时不填；Other 按补充说明的情绪来评。</li>
+            <li>唤醒度与情绪强度、效价并非正相关。如抑郁、悲伤情绪的强度可以很高，但是唤醒度很低；愤怒情绪的效价很低，但唤醒度可能较高。无法判断时不填；其他情绪（Other）按补充说明的情绪来评。</li>
           </ul>
         </div>
       </div>
@@ -338,11 +338,11 @@
           <div class="question-column">
         <div class="form-section" id="primarySection">
           <h3><span class="no">1</span>主要情绪 <span class="req">*</span></h3>
-          <p class="hint">请选择片段中最主要的情绪；也可以选择 Neutral、Other 或无法判断。</p>
+          <p class="hint">请选择片段中最主要的情绪；也可以选择中性（Neutral）、其他情绪（Other）或无法判断。</p>
           <div class="chip-row" id="primaryRow"></div>
           <div class="chip-row" id="specialRow" style="margin-top:8px"></div>
           <div class="cond" id="otherBox">
-            <label for="otherText">Other 是什么情绪？用一句话写明 <span class="req">*</span>（如：困惑、尴尬、得意）</label>
+            <label for="otherText">其他情绪（Other）是什么？用一句话写明 <span class="req">*</span>（如：困惑、尴尬、得意）</label>
             <input class="text-input" id="otherText" type="text" placeholder="如：有点尴尬的笑" autocomplete="off" />
           </div>
           <div class="cond" id="cannotBox">
@@ -362,7 +362,7 @@
           <p class="zone-note" id="secondaryNote"></p>
           <div class="chip-row" id="secondaryRow" role="group" aria-label="第二情绪"></div>
           <div class="cond" id="secondaryOtherBox">
-            <label for="secondaryOtherText">Other 第二情绪是什么？用一句话写明 <span class="req">*</span></label>
+            <label for="secondaryOtherText">其他情绪（Other）作为第二情绪是什么？用一句话写明 <span class="req">*</span></label>
             <input class="text-input" id="secondaryOtherText" type="text" placeholder="如：有点尴尬的笑" autocomplete="off" />
           </div>
         </div>
@@ -372,7 +372,7 @@
         <div class="form-section" id="intensityZone">
           <h3><span class="no">3</span>整体情绪强度 <span class="req">*</span></h3>
           <p class="hint">请判断片段中情绪的整体强弱。主情绪与第二情绪合在一起评。</p>
-          <p class="zone-note" id="intensityNote">已选 Neutral / 无法判断，本项不填。</p>
+          <p class="zone-note" id="intensityNote">已选中性（Neutral）/ 无法判断，本项不填。</p>
           <div class="seg-row" id="intensityRow" role="radiogroup" aria-label="主情绪与第二情绪的整体强度"></div>
         </div>
 
@@ -447,7 +447,7 @@
   ];
   var EKMAN_KEYS = EKMAN.map(function(e){ return e.key; });
   var SPECIALS = [
-    { key: "Neutral", zh: "中性（确实没情绪）", en: "Neutral" },
+    { key: "Neutral", zh: "中性", en: "Neutral" },
     { key: "Other",   zh: "其他情绪", en: "Other" },
     { key: "CannotJudge", zh: "无法判断" }
   ];
@@ -891,7 +891,7 @@
     }
     var secondaryNote = $("secondaryNote");
     secondaryNote.textContent = !state.primaryEmotion ? "请先选择主要情绪。" :
-      (specialPrimary ? "主要情绪为 Neutral、Other 或无法判断时，第二情绪自动记为无。" : "");
+      (specialPrimary ? "主要情绪为中性（Neutral）、其他情绪（Other）或无法判断时，第二情绪自动记为无。" : "");
     secondaryNote.classList.toggle("show", secondaryLocked);
     $("otherBox").classList.toggle("show", state.primaryEmotion === "Other");
     $("cannotBox").classList.toggle("show", state.primaryEmotion === "CannotJudge");
@@ -1045,12 +1045,12 @@
     if(!currentAnnotator()) return "请先在页面顶部填写标注员 ID。";
     if(!state.primaryEmotion) return "第 1 项「主要情绪」还没选。";
     if(!isSpecialEmotion(state.primaryEmotion) && !isEkmanEmotion(state.primaryEmotion)) return "主要情绪选项已更新，请重新选择。";
-    if(state.primaryEmotion === "Other" && !$("otherText").value.trim()) return "选了 Other，请用一句话写明是什么情绪。";
+    if(state.primaryEmotion === "Other" && !$("otherText").value.trim()) return "选了其他情绪（Other），请用一句话写明是什么情绪。";
     if(state.primaryEmotion === "CannotJudge" && !$("cannotText").value.trim()) return "选了「无法判断」，请写明原因（遮挡、太短、表情不清等）。";
     if(!state.confidence) return "请先评价你对主情绪判断的确信程度。";
     if(!state.secondaryEmotion) return "第 2 项「第二情绪」还没选；没有第二种情绪时请选择「没有第二情绪」。";
     if(state.secondaryEmotion !== NO_SECONDARY && state.secondaryEmotion !== "Other" && !isEkmanEmotion(state.secondaryEmotion)) return "第二情绪选项已更新，请重新选择。";
-    if(state.secondaryEmotion === "Other" && !$("secondaryOtherText").value.trim()) return "第二情绪选了 Other，请用一句话写明是什么情绪。";
+    if(state.secondaryEmotion === "Other" && !$("secondaryOtherText").value.trim()) return "第二情绪选了其他情绪（Other），请用一句话写明是什么情绪。";
     if(emotionNeedsIntensity() && !state.intensity) return "第 3 项「整体情绪强度」还没选（1–5）。";
     if(emotionNeedsValenceAndArousal()){
       if(state.valence === null) return "第 4 项「情绪效价」还没选（1–9）。";
