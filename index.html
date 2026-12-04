@@ -277,9 +277,9 @@
           </ul>
         </div>
         <div>
-          <h3>Neutral 和「无法判断」别混</h3>
+          <h3>「中性（Neutral）」和「无法判断」别混</h3>
           <ul>
-            <li><b>Neutral</b>：片段看得清清楚楚，说话者就是没表现出情绪（平静陈述、面无表情）。这是对内容的判断。</li>
+            <li><b>中性（Neutral）</b>：片段看得清清楚楚，说话者就是没表现出情绪（平静陈述、面无表情）。这是对内容的判断。</li>
             <li><b>无法判断</b>：片段本身没法标——脸被遮挡、片段太短、表情糊得看不清。这是片段质量问题，必须写明原因，这类片段会被排除。</li>
             <li><b>Other</b>：有情绪，但这 6 类都不贴切，如困惑、尴尬、得意、害羞、专注。必须用一句话写明是什么情绪。</li>
           </ul>
@@ -447,8 +447,8 @@
   ];
   var EKMAN_KEYS = EKMAN.map(function(e){ return e.key; });
   var SPECIALS = [
-    { key: "Neutral", zh: "Neutral 中性（确实没情绪）" },
-    { key: "Other",   zh: "Other 其他情绪" },
+    { key: "Neutral", zh: "中性", en: "Neutral" },
+    { key: "Other",   zh: "其他情绪", en: "Other" },
     { key: "CannotJudge", zh: "无法判断" }
   ];
   var SPECIAL_KEYS = SPECIALS.map(function(s){ return s.key; });
@@ -741,7 +741,7 @@
     SPECIALS.forEach(function(s){
       var b = document.createElement("button");
       b.type = "button"; b.className = "chip special"; b.dataset.key = s.key;
-      b.textContent = s.zh;
+      b.innerHTML = s.en ? s.zh + ' <span class="en">' + s.en + '</span>' : s.zh;
       b.addEventListener("click", function(){ togglePrimary(s.key); });
       sr.appendChild(b);
     });
@@ -756,7 +756,7 @@
     });
     var otherSecondary = document.createElement("button");
     otherSecondary.type = "button"; otherSecondary.className = "chip special";
-    otherSecondary.dataset.key = "Other"; otherSecondary.textContent = "Other 其他情绪";
+    otherSecondary.dataset.key = "Other"; otherSecondary.innerHTML = "其他情绪 <span class=\"en\">Other</span>";
     otherSecondary.addEventListener("click", function(){ toggleSecondary("Other"); });
     secondaryRow.appendChild(otherSecondary);
     var none = document.createElement("button");
