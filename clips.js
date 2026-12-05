@@ -3273,5 +3273,10 @@ window.EMOTION_CLIPS = [
     "id": "S01036",
     "source": "新增素材",
     "path": "S01036.mp4"
+  },
+  {
+    "id": "S01037",
+    "source": "新增素材",
+    "path": "S01037.mp4"
   }
 ];
